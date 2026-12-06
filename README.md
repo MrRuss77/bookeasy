@@ -8,6 +8,13 @@ Final-year project. A web application for browsing and booking tour packages, ma
 - Database: MySQL
 - Local server: XAMPP
 
+## Design
+- Figma (UI design and clickable prototype): https://www.figma.com/design/LFqkYeTNWJnOk9sW5zqJeu/Untitled
+- Screen exports: [`docs/design/`](docs/design/)
+- Database design and ER diagram: [`docs/database-design.md`](docs/database-design.md)
+
+![Homepage](docs/design/01-homepage.png)
+
 ## Running locally
 1. Copy the project into `C:\xampp\htdocs\bookeasy`.
 2. Start Apache and MySQL in the XAMPP Control Panel.

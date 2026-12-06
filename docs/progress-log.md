@@ -5,13 +5,12 @@
 
 | Task | Status | Notes |
 |---|---|---|
-| Project file structure | ✅ Done | Folders created, XAMPP tested, Git repository initialised |
-| Database design | ⬜ Not started | |
+| Project file structure | ✅ Done | Folders created, XAMPP tested, pushed to GitHub (MrRuss77/bookeasy) |
+| Database design | ✅ Done | 7 tables, 8 foreign keys, ER diagram in `docs/database-design.md`; 7 constraint tests passing (`database/test_constraints.sql`) |
 | Figma UI/UX design | ⬜ Not started | |
 
 **Problems faced:**
--
+- XAMPP's MySQL crashed (assertion error) on the first insert after an earlier unclean shutdown. Restarting let InnoDB finish crash recovery and the problem did not return. Lesson: always stop MySQL from the XAMPP Control Panel before shutting down the PC.
 
 **Next steps:**
-- Push the repository to GitHub
-- Start Task 2: Database design
+- Task 3: Figma designs for homepage, login, register, package listing and package details

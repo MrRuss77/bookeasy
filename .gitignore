@@ -1,0 +1,11 @@
+# Database password file (never upload passwords)
+config/database.php
+
+# Images uploaded by users and admins
+uploads/*
+!uploads/.gitkeep
+
+# Editor and system files
+.vscode/
+Thumbs.db
+.DS_Store

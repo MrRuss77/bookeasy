@@ -2,11 +2,32 @@
  * Book Easy – main.js (runs on every page)
  *  1. Mobile menu: open/close with the hamburger button
  *  2. Navbar shadow when the page is scrolled
+ *  3. Show/hide password buttons (register, login, profile…)
  */
 document.addEventListener('DOMContentLoaded', () => {
     setUpMobileMenu();
     setUpHeaderShadow();
+    setUpPasswordToggles();
 });
+
+/**
+ * Any button with data-toggle-password="input-id" switches that input
+ * between type="password" (dots) and type="text" (readable).
+ * The PHP helper passwordToggleButton() creates these buttons.
+ */
+function setUpPasswordToggles() {
+    document.querySelectorAll('[data-toggle-password]').forEach((button) => {
+        const input = document.getElementById(button.dataset.togglePassword);
+        if (!input) return;
+
+        button.addEventListener('click', () => {
+            const isHidden = input.type === 'password';
+            input.type = isHidden ? 'text' : 'password';
+            button.setAttribute('aria-pressed', String(isHidden));
+            button.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+        });
+    });
+}
 
 function setUpMobileMenu() {
     const toggleButton = document.querySelector('.nav-toggle');

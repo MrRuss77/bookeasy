@@ -1,0 +1,105 @@
+/* =============================================================
+   Book Easy – login, register and forgot-password pages
+   Two columns: photo panel on the left, form on the right.
+   Form controls (inputs, buttons, errors) come from style.css.
+   ============================================================= */
+
+.auth {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: 100vh;
+}
+
+/* ---------- Left: photo panel ---------- */
+.auth__visual {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100vh;
+    padding: 48px 56px;
+    color: var(--white);
+    background:
+        linear-gradient(180deg, rgba(7, 26, 51, 0.25) 0%, rgba(7, 26, 51, 0.35) 45%, rgba(7, 26, 51, 0.9) 100%),
+        url('../images/destinations/everest.jpg') center / cover no-repeat;
+}
+
+.auth__visual-title {
+    max-width: 520px;
+    margin-bottom: 28px;
+    color: var(--white);
+    font-family: var(--font-heading);
+    line-height: 1.15;
+    font-size: clamp(2rem, 3.5vw, 3.25rem);
+    font-weight: 600;
+}
+
+.auth__benefits li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+    font-size: 1rem;
+}
+
+.auth__benefits .icon-box {
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--white);
+    backdrop-filter: blur(4px);
+}
+
+.auth__benefits .icon { width: 18px; height: 18px; }
+
+/* ---------- Right: form panel ---------- */
+.auth__panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 56px 24px;
+}
+
+.auth__form-wrap { width: 100%; max-width: 420px; }
+
+/* Logo above the form, only on small screens (the photo panel is hidden there) */
+.auth__mobile-logo { display: none; margin-bottom: 32px; }
+
+.auth__title {
+    margin-bottom: 8px;
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 600;
+}
+
+.auth__subtitle { margin-bottom: 28px; color: var(--text-muted); }
+
+.auth__form .form-message { margin-bottom: 18px; }
+.auth__form .checkbox { margin: 4px 0 20px; }
+.auth__form .checkbox + .field-error { margin: -14px 0 16px; }
+
+.auth__switch {
+    margin: 20px 0 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    text-align: center;
+}
+
+.auth__switch a { color: var(--sky); font-weight: 600; }
+.auth__switch a:hover { text-decoration: underline; }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .auth { grid-template-columns: 1fr; }
+    .auth__visual { display: none; }
+    .auth__mobile-logo { display: inline-flex; }
+    .auth__panel { justify-content: flex-start; padding: 40px 20px; }
+}
+
+@media (max-width: 400px) {
+    .input-row { flex-direction: column; }
+    .input-row .form-control:first-child { flex-basis: auto; }
+    .password-rules { grid-template-columns: 1fr; }
+}

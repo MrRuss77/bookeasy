@@ -15,7 +15,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Stop the date picker offering days in the past
     travelDate.min = todayAsInputValue();
 
-    const validateAll = setUpValidation([
+    const { validateAll } = setUpValidation([
         {
             input: destination,
             check: (value) => (isBlank(value) ? 'Please choose a destination.' : ''),

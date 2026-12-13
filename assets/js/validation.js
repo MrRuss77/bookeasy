@@ -1,7 +1,7 @@
 /**
  * Book Easy – validation.js
  * Reusable helpers for checking forms in the browser.
- * Used by the homepage search now, and by register/login forms in Phase 2.
+ * Used by the homepage search, the register form and (next) the login form.
  *
  * REMEMBER: this only improves the user experience. Anyone can switch off
  * JavaScript, so PHP must check every value again on the server.
@@ -11,9 +11,12 @@
  *   <p class="field-error" id="email-error" aria-live="polite"></p>
  */
 
+/* ---------- Showing and clearing messages ---------- */
+
 /** Show an error under a field and mark the field as invalid. */
 function showFieldError(input, message) {
     const errorElement = document.getElementById(input.id + '-error');
+    input.classList.remove('is-valid');
     input.classList.add('is-invalid');
     input.setAttribute('aria-invalid', 'true'); // screen readers announce "invalid"
     if (errorElement) errorElement.textContent = message;
@@ -27,10 +30,7 @@ function clearFieldError(input) {
     if (errorElement) errorElement.textContent = '';
 }
 
-/**
- * Show a message for the whole form.
- * type is 'success' or 'error'.
- */
+/** Show a message for the whole form. type is 'success' or 'error'. */
 function showFormMessage(element, type, message) {
     if (!element) return;
     element.className = 'form-message form-message--' + type;
@@ -42,9 +42,41 @@ function hideFormMessage(element) {
     if (element) element.hidden = true;
 }
 
+/* ---------- Checks (each returns true or false) ---------- */
+
 /** True when the value is empty or only spaces. */
 function isBlank(value) {
     return value.trim() === '';
+}
+
+/**
+ * Names: letters (any language), spaces, apostrophes, hyphens and dots,
+ * starting with a letter. "Sita Sharma", "O'Neil", "Jean-Luc" are fine; "R2D2" is not.
+ * \p{L} means "any letter" and \p{M} means accent/vowel marks (needed for
+ * Nepali names like "सीता", where ी is a mark). Both need the u flag.
+ */
+function isValidName(value) {
+    return /^\p{L}[\p{L}\p{M} .'-]*$/u.test(value.trim());
+}
+
+/**
+ * A practical email check: something@something.something, no spaces.
+ * (No regex can catch every invalid email; the backend will send a
+ * confirmation email or check for duplicates later.)
+ */
+function isValidEmail(value) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value.trim());
+}
+
+/** Which password rules are met. Used for the error message and the live checklist. */
+function getPasswordChecks(password) {
+    return {
+        length: password.length >= 8,
+        upper: /[A-Z]/.test(password),
+        lower: /[a-z]/.test(password),
+        number: /\d/.test(password),
+        special: /[^A-Za-z0-9]/.test(password), // anything that is not a letter or digit
+    };
 }
 
 /** True when the value is a whole number between min and max (inclusive). */
@@ -62,43 +94,70 @@ function todayAsInputValue() {
     return `${today.getFullYear()}-${month}-${day}`;
 }
 
-/** True when a "YYYY-MM-DD" date is a real date and is today or later. */
+/** True when a "YYYY-MM-DD" date is today or later. */
 function isTodayOrLater(value) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
     // Comparing "YYYY-MM-DD" strings works because they sort like dates
     return value >= todayAsInputValue();
 }
 
+/* ---------- Connecting checks to a form ---------- */
+
 /**
  * Attach validation to a form.
  *   rules: [{ input: element, check: (value) => 'error message' or '' }, ...]
- * Errors show on submit, and disappear as soon as the user fixes the field.
- * Returns a function that checks every field and returns true if all are valid.
+ *   For checkboxes, value is true/false (ticked or not).
+ *
+ * When it runs:
+ *   - on submit: every field (call the returned validateAll function)
+ *   - when the user leaves a field they typed in (blur)
+ *   - while typing, but only in a field that already shows an error,
+ *     so the error disappears as soon as it is fixed
+ *
+ * Returns { validateAll, validateField }.
  */
 function setUpValidation(rules) {
+    function valueOf(input) {
+        return input.type === 'checkbox' ? input.checked : input.value;
+    }
+
     function validateRule(rule) {
-        const message = rule.check(rule.input.value);
+        const value = valueOf(rule.input);
+        const message = rule.check(value);
         if (message) {
             showFieldError(rule.input, message);
             return false;
         }
         clearFieldError(rule.input);
+        // Green border as a "success" sign, but not on empty optional fields
+        const hasValue = typeof value === 'string' ? !isBlank(value) : value;
+        rule.input.classList.toggle('is-valid', Boolean(hasValue) && rule.input.type !== 'checkbox');
         return true;
     }
 
     rules.forEach((rule) => {
-        // "change" for dropdowns and dates, "input" for typing
-        const eventName = rule.input.tagName === 'SELECT' || rule.input.type === 'date' ? 'change' : 'input';
-        rule.input.addEventListener(eventName, () => {
-            // Only re-check fields that already show an error,
-            // so we don't shout at the user while they are still typing.
-            if (rule.input.classList.contains('is-invalid')) validateRule(rule);
+        const input = rule.input;
+        const usesChange = input.tagName === 'SELECT' || input.type === 'date' || input.type === 'checkbox';
+
+        input.addEventListener(usesChange ? 'change' : 'input', () => {
+            if (usesChange || input.classList.contains('is-invalid')) validateRule(rule);
+        });
+
+        // Check a field when the user leaves it, if they typed something
+        input.addEventListener('blur', () => {
+            if (!usesChange && !isBlank(input.value)) validateRule(rule);
         });
     });
 
-    return function validateAll() {
+    function validateAll() {
         // map() runs EVERY rule, so all errors show at once (not just the first)
-        const results = rules.map(validateRule);
-        return results.every(Boolean);
-    };
+        return rules.map(validateRule).every(Boolean);
+    }
+
+    function validateField(input) {
+        const rule = rules.find((r) => r.input === input);
+        return rule ? validateRule(rule) : true;
+    }
+
+    return { validateAll, validateField };
 }

@@ -32,6 +32,18 @@ function formatPrice($amount): string
 }
 
 /**
+ * The eye button that shows or hides a password (used on register and login).
+ * aria-pressed tells screen readers whether the password is currently visible.
+ */
+function passwordToggleButton(string $inputId): string
+{
+    return '<button type="button" class="input-button" data-toggle-password="' . e($inputId) . '" '
+        . 'aria-controls="' . e($inputId) . '" aria-pressed="false" aria-label="Show password">'
+        . icon('eye', 'icon icon-eye') . icon('eye-off', 'icon icon-eye-off')
+        . '</button>';
+}
+
+/**
  * Return an inline SVG icon by name, e.g. icon('map-pin').
  * Inline SVG icons take their colour from the CSS "color" property,
  * so one icon set works on light and dark backgrounds.
@@ -59,6 +71,9 @@ function icon(string $name, string $class = 'icon'): string
         'shield'       => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>',
         'phone'        => '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
         'mail'         => '<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+        'eye'          => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+        'eye-off'      => '<path d="M9.9 4.24A9.1 9.1 0 0 1 12 4c6.5 0 10 8 10 8a17.6 17.6 0 0 1-2.16 3.19M6.6 6.6C3.9 8.4 2 12 2 12s3.5 8 10 8a9.7 9.7 0 0 0 5.4-1.6"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24M2 2l20 20"/>',
+        'bookmark'     => '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
         'check-circle' => '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
         'alert-circle' => '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
     ];

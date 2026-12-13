@@ -7,12 +7,14 @@
  *   $pageCss     - extra stylesheet for this page only, e.g. 'home' loads assets/css/home.css
  *   $activePage  - which nav link to highlight: 'home', 'destinations', 'packages', 'about', 'contact'
  *   $pageScripts - extra JS files for this page (used by footer.php)
+ *   $showSiteNav - set to false to hide the navbar (login/register pages)
  */
 require_once __DIR__ . '/../config/config.php';
 require_once __DIR__ . '/functions.php';
 
 $pageTitle  = $pageTitle  ?? SITE_NAME;
 $activePage = $activePage ?? '';
+$showSiteNav = $showSiteNav ?? true;
 
 // One list of links, so the menu only has to be changed in one place.
 $navLinks = [
@@ -45,6 +47,7 @@ $navLinks = [
     <!-- Lets keyboard users jump past the menu straight to the content -->
     <a class="skip-link" href="#main">Skip to main content</a>
 
+    <?php if ($showSiteNav): ?>
     <header class="site-header">
         <nav class="navbar container" aria-label="Main navigation">
             <a class="logo" href="<?= e(url('index.php')) ?>" aria-label="Book Easy home">
@@ -79,3 +82,4 @@ $navLinks = [
             </div>
         </nav>
     </header>
+    <?php endif; ?>

@@ -28,7 +28,8 @@
 
 | Task | Status | Notes |
 |---|---|---|
-| Homepage (Task 1) | 🟡 Built – awaiting my review | Navbar, hero + search, popular destinations, featured packages, how it works, why choose us, testimonials, call to action, footer |
+| Homepage (Task 1) | ✅ Done | Navbar, hero + search, popular destinations, featured packages, how it works, why choose us, testimonials, call to action, footer |
+| Registration page (Phase 2, Task 1) | 🟡 Built – awaiting my review | `pages/register.php`, `assets/css/auth.css`, `assets/js/register.js` |
 
 **What was built:**
 - Shared layout: `includes/header.php` (navbar) and `includes/footer.php`, so every page has the same menu and footer
@@ -46,3 +47,22 @@
 - Package and destination data is sample data in `index.php`; it will be loaded from MySQL in the backend phase
 - `pages/packages.php`, `login.php` and `register.php` are not built yet, so those links show 404 until Phases 2–3
 - The search will also be validated in PHP on the server when the listing page is built
+
+### Registration page (Phase 2, Task 1)
+**Built:** two-column page from the Figma design (photo panel + form; photo panel hidden on mobile). The navbar and footer can now be switched off per page (`$showSiteNav`, `$showSiteFooter`).
+
+**Validation (JavaScript, `register.js` + shared `validation.js`):**
+- Full name: required, at least 2 characters, letters/spaces/hyphens/apostrophes only (Nepali names in Devanagari also accepted)
+- Email: required, valid format, max 150 characters (matches `users.email`)
+- Phone: optional; if entered it must match the selected country's format (Nepal, India, UK, USA/Canada). The formats are defined once in `config/config.php` (`PHONE_FORMATS`) so PHP can reuse the same rules for server-side checks
+- Password: required, 8+ characters with uppercase, lowercase, number and special character; a live checklist turns green as each rule is met
+- Confirm password must match (re-checked if the password is changed afterwards)
+- Terms checkbox must be ticked
+- Errors under each field, red highlight, green border when valid, errors clear as they are fixed, focus moves to the first error, form-level error/success message
+- Show/hide password buttons, usable with the keyboard, with `aria-pressed` for screen readers
+
+**Testing:** empty submit, invalid name ("R2D2", "A"), bad email, wrong phone for Nepal and UK, letters in phone, weak password, mismatched confirm, unticked terms, and a fully valid form. Checked at 1440px and 375px.
+
+**Problem found and fixed:** a Nepali name ("सीता शर्मा") was rejected because Devanagari vowel signs are Unicode *marks* (`\p{M}`), not letters (`\p{L}`). The name pattern now allows both.
+
+**Honest limitation:** the account is **not saved yet**. A valid form shows "All details are valid. Account creation will be connected to the database in the backend phase." Backend work: PHP re-validation, duplicate-email check, `password_hash()`, INSERT into `users`, CSRF token.

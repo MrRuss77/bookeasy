@@ -1,10 +1,13 @@
 <?php
 /**
  * Shared page footer: site footer, JavaScript files and closing tags.
- * A page can set $pageScripts = ['home'] to load assets/js/home.js as well.
+ * A page can set $pageScripts = ['home'] to load assets/js/home.js as well,
+ * and $showSiteFooter = false to hide the footer (login/register pages).
  */
-$pageScripts = $pageScripts ?? [];
+$pageScripts    = $pageScripts ?? [];
+$showSiteFooter = $showSiteFooter ?? true;
 ?>
+    <?php if ($showSiteFooter): ?>
     <footer class="site-footer" id="contact">
         <div class="container">
             <div class="footer-grid">
@@ -60,6 +63,7 @@ $pageScripts = $pageScripts ?? [];
             </div>
         </div>
     </footer>
+    <?php endif; ?>
 
     <!-- main.js runs on every page (mobile menu etc.). Page scripts load after it. -->
     <script src="<?= e(asset('js/main.js')) ?>"></script>

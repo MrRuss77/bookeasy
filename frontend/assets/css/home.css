@@ -172,20 +172,6 @@
 
 .destination-card__count { font-size: 0.85rem; color: rgba(255, 255, 255, 0.8); }
 
-/* ---------- Icon box (How it works + Why choose us) ---------- */
-.icon-box {
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
-    margin-bottom: 20px;
-    border-radius: var(--radius-sm);
-    background: var(--sky-light);
-    color: var(--sky);
-}
-
-.icon-box--solid { background: var(--sky); color: var(--white); }
-
 /* ---------- How it works ---------- */
 .steps-grid {
     display: grid;

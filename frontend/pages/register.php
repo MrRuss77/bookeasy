@@ -1,7 +1,7 @@
 <?php
 /**
  * Book Easy – Registration page
- * URL: http://localhost/bookeasy/pages/register.php
+ * URL: http://localhost/bookeasy/frontend/pages/register.php
  *
  * FRONTEND ONLY for now: JavaScript checks the form (assets/js/register.js).
  * In the backend phase this file will also:
@@ -17,11 +17,16 @@ $showSiteFooter = false;   // …and no footer
 
 require __DIR__ . '/../includes/header.php';
 
-$benefits = [
-    ['icon' => 'route',    'text' => 'Customise every day of your itinerary'],
-    ['icon' => 'bookmark', 'text' => 'Save packages and itineraries for later'],
-    ['icon' => 'sun',      'text' => 'Live weather for your destination'],
-    ['icon' => 'shield',   'text' => 'Secure payments and instant confirmation'],
+// Left photo panel (shared template: includes/auth-visual.php)
+$authVisual = [
+    'photo'    => 'register',
+    'title'    => 'Join thousands of happy travellers',
+    'benefits' => [
+        ['icon' => 'route',    'text' => 'Customise every day of your itinerary'],
+        ['icon' => 'bookmark', 'text' => 'Save packages and itineraries for later'],
+        ['icon' => 'sun',      'text' => 'Live weather for your destination'],
+        ['icon' => 'shield',   'text' => 'Secure payments and instant confirmation'],
+    ],
 ];
 
 // The first country in the list is selected by default
@@ -29,21 +34,7 @@ $firstPhoneFormat = array_values(PHONE_FORMATS)[0];
 ?>
 
 <div class="auth">
-    <!-- Left: photo and benefits (hidden on small screens) -->
-    <aside class="auth__visual" aria-label="Why join Book Easy">
-        <a class="logo logo--on-dark" href="<?= e(url('index.php')) ?>" aria-label="Book Easy home">
-            <span class="logo__mark"><?= icon('logo') ?></span>
-            <span>Book<span class="logo__accent">Easy</span></span>
-        </a>
-        <div>
-            <p class="auth__visual-title">Join thousands of happy travellers</p>
-            <ul class="auth__benefits">
-                <?php foreach ($benefits as $benefit): ?>
-                    <li><span class="icon-box"><?= icon($benefit['icon']) ?></span><?= e($benefit['text']) ?></li>
-                <?php endforeach; ?>
-            </ul>
-        </div>
-    </aside>
+    <?php require __DIR__ . '/../includes/auth-visual.php'; ?>
 
     <!-- Right: the form -->
     <main class="auth__panel" id="main">

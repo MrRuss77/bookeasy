@@ -29,7 +29,8 @@
 | Task | Status | Notes |
 |---|---|---|
 | Homepage (Task 1) | ✅ Done | Navbar, hero + search, popular destinations, featured packages, how it works, why choose us, testimonials, call to action, footer |
-| Registration page (Phase 2, Task 1) | 🟡 Built – awaiting my review | `pages/register.php`, `assets/css/auth.css`, `assets/js/register.js` |
+| Registration page (Phase 2, Task 1) | ✅ Done (frontend) | `frontend/pages/register.php`, `assets/css/auth.css`, `assets/js/register.js` |
+| Login page (Phase 2, Task 2) | 🟡 Built – awaiting my review | `frontend/pages/login.php`, `assets/js/login.js` |
 
 **What was built:**
 - Shared layout: `includes/header.php` (navbar) and `includes/footer.php`, so every page has the same menu and footer
@@ -66,6 +67,17 @@
 **Problem found and fixed:** a Nepali name ("सीता शर्मा") was rejected because Devanagari vowel signs are Unicode *marks* (`\p{M}`), not letters (`\p{L}`). The name pattern now allows both.
 
 **Honest limitation:** the account is **not saved yet**. A valid form shows "All details are valid. Account creation will be connected to the database in the backend phase." Backend work: PHP re-validation, duplicate-email check, `password_hash()`, INSERT into `users`, CSRF token.
+
+### Login page (Phase 2, Task 2)
+**Built:** `frontend/pages/login.php` from the Figma design: sunrise photo panel with a rating badge, email, password with show/hide, "Remember me", "Forgot password?" link, link to Register.
+
+**Reuse instead of copying:** the left photo panel is now one shared template, `frontend/includes/auth-visual.php`, used by both login and register (and forgot-password next). Each page only sets its title, text and photo. The `.icon-box` style moved from `home.css` to `style.css` because the auth pages use it too.
+
+**Validation (`login.js`):** email required and valid format; password required. Password *strength* is deliberately not checked on login. Strength rules belong on registration; whether the password is correct can only be checked by PHP against the database.
+
+**Testing:** empty submit (both errors shown, focus moves to email), invalid email, errors clear once fixed, valid form shows the success message, show/hide password with the keyboard (Tab + Enter), Remember me ticks, links point to register and forgot-password. Register page and homepage rechecked after the shared-template change. Checked at 1440px and 375px.
+
+**Planned for the backend phase:** `password_verify()`, one general error "Incorrect email or password" (so attackers cannot find out which emails are registered), `session_regenerate_id()` after login, and a secure remember-me token. The "Forgot password?" link shows 404 until Phase 2, Task 3.
 
 ### Project restructure: frontend / backend
 The project is now split into `frontend/` (pages, templates, CSS, JS, images) and `backend/` (config, form handlers, APIs, database SQL). Files were moved with `git mv` so their history is kept. The root `index.php` redirects to `frontend/index.php`, and `BASE_URL` is now `/bookeasy/frontend/`.

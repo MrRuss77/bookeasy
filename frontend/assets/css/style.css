@@ -191,6 +191,20 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .link-arrow .icon { width: 16px; height: 16px; transition: transform var(--transition); }
 .link-arrow:hover .icon { transform: translateX(4px); }
 
+/* Square tile holding an icon (homepage cards, auth benefits, dashboards) */
+.icon-box {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 20px;
+    border-radius: var(--radius-sm);
+    background: var(--sky-light);
+    color: var(--sky);
+}
+
+.icon-box--solid { background: var(--sky); color: var(--white); }
+
 /* ---------- 5. Section headings ---------- */
 .section-head {
     display: flex;

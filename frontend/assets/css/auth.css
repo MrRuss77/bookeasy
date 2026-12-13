@@ -20,10 +20,45 @@
     height: 100vh;
     padding: 48px 56px;
     color: var(--white);
-    background:
-        linear-gradient(180deg, rgba(7, 26, 51, 0.25) 0%, rgba(7, 26, 51, 0.35) 45%, rgba(7, 26, 51, 0.9) 100%),
-        url('../images/destinations/everest.jpg') center / cover no-repeat;
+    background: var(--navy) center / cover no-repeat;
 }
+
+/* Each page picks its photo; the dark fade keeps the white text readable */
+.auth__visual--register {
+    background-image:
+        linear-gradient(180deg, rgba(7, 26, 51, 0.25) 0%, rgba(7, 26, 51, 0.35) 45%, rgba(7, 26, 51, 0.9) 100%),
+        url('../images/destinations/everest.jpg');
+}
+
+.auth__visual--login {
+    background-image:
+        linear-gradient(180deg, rgba(7, 26, 51, 0.1) 0%, rgba(7, 26, 51, 0.3) 45%, rgba(7, 26, 51, 0.92) 100%),
+        url('../images/destinations/sarangkot.jpg');
+}
+
+.auth__visual-text {
+    max-width: 500px;
+    margin-bottom: 24px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 1.1rem;
+}
+
+.auth__rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+    padding: 12px 18px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(6px);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.auth__stars { display: inline-flex; gap: 2px; color: var(--star); }
+.auth__stars .icon { width: 16px; height: 16px; }
 
 .auth__visual-title {
     max-width: 520px;
@@ -89,6 +124,32 @@
 
 .auth__switch a { color: var(--sky); font-weight: 600; }
 .auth__switch a:hover { text-decoration: underline; }
+
+/* "Remember me" and "Forgot password?" on one line */
+.auth__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 4px 0 20px;
+}
+
+.auth__form .auth__row .checkbox { margin: 0; }
+
+.auth__link { color: var(--sky); font-size: 0.9rem; font-weight: 600; }
+.auth__link:hover { text-decoration: underline; }
+
+.auth__note {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin: 20px 0 0;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.auth__note .icon { width: 16px; height: 16px; }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {

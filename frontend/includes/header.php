@@ -9,7 +9,8 @@
  *   $pageScripts - extra JS files for this page (used by footer.php)
  *   $showSiteNav - set to false to hide the navbar (login/register pages)
  */
-require_once __DIR__ . '/../config/config.php';
+// Settings live in the backend folder: frontend/includes -> ../../backend/config
+require_once __DIR__ . '/../../backend/config/config.php';
 require_once __DIR__ . '/functions.php';
 
 $pageTitle  = $pageTitle  ?? SITE_NAME;

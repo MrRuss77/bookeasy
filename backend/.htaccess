@@ -1,0 +1,5 @@
+# The backend folder holds settings, SQL files and server code.
+# Browsers must never open these files directly (e.g. download bookeasy.sql).
+# PHP pages in /frontend can still load them with require, because
+# require reads files from disk and does not go through Apache.
+Require all denied

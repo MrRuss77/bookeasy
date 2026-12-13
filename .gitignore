@@ -1,5 +1,5 @@
 # Database password file (never upload passwords)
-config/database.php
+backend/config/database.php
 
 # Images uploaded by users and admins
 uploads/*

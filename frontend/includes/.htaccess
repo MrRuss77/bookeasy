@@ -1,0 +1,3 @@
+# Page templates (header, footer, cards) are only loaded by other pages with require.
+# Opening them directly in a browser is blocked.
+Require all denied

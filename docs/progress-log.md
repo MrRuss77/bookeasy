@@ -66,3 +66,12 @@
 **Problem found and fixed:** a Nepali name ("सीता शर्मा") was rejected because Devanagari vowel signs are Unicode *marks* (`\p{M}`), not letters (`\p{L}`). The name pattern now allows both.
 
 **Honest limitation:** the account is **not saved yet**. A valid form shows "All details are valid. Account creation will be connected to the database in the backend phase." Backend work: PHP re-validation, duplicate-email check, `password_hash()`, INSERT into `users`, CSRF token.
+
+### Project restructure: frontend / backend
+The project is now split into `frontend/` (pages, templates, CSS, JS, images) and `backend/` (config, form handlers, APIs, database SQL). Files were moved with `git mv` so their history is kept. The root `index.php` redirects to `frontend/index.php`, and `BASE_URL` is now `/bookeasy/frontend/`.
+
+**Security improvement:** `backend/.htaccess` and `frontend/includes/.htaccess` block direct browser access (tested: `backend/database/bookeasy.sql` and `backend/config/config.php` return **403 Forbidden**). Before this, the SQL file could be downloaded by anyone who guessed its URL.
+
+**Tested after the move:** homepage and register page load with all CSS and images, all links use the new paths, validation still works.
+
+*(Paths in the Week 1 and earlier entries refer to the old layout, e.g. `database/` is now `backend/database/`.)*

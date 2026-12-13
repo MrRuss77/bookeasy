@@ -2,15 +2,15 @@
 /**
  * General site settings, loaded on every page.
  *
- * Database login details will live in config/database.php instead.
+ * Database login details will live in backend/config/database.php instead.
  * That file is listed in .gitignore so passwords never reach GitHub.
  */
 
 define('SITE_NAME', 'Book Easy');
 
-// The folder the site lives in, as seen by the browser (http://localhost/bookeasy/).
+// The folder the website pages live in, as seen by the browser (http://localhost/bookeasy/frontend/).
 // Every link and image path is built from this, so pages inside /pages or /admin still work.
-define('BASE_URL', '/bookeasy/');
+define('BASE_URL', '/bookeasy/frontend/');
 
 date_default_timezone_set('Asia/Kathmandu');
 

@@ -1,0 +1,346 @@
+/* =============================================================
+   Book Easy – homepage only (loaded by index.php)
+   Shared pieces (buttons, navbar, package card, footer) are in style.css.
+   ============================================================= */
+
+/* ---------- Hero ---------- */
+.hero {
+    padding: 112px 0 88px;
+    color: var(--white);
+    /* Dark gradient on top of the photo keeps the white text readable */
+    background:
+        linear-gradient(90deg, rgba(7, 26, 51, 0.88) 0%, rgba(7, 26, 51, 0.55) 55%, rgba(7, 26, 51, 0.25) 100%),
+        url('../images/destinations/pokhara.jpg') center / cover no-repeat;
+}
+
+.hero__content { max-width: 640px; }
+
+.hero__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(6px);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.hero__badge .icon { width: 16px; height: 16px; color: var(--sky); }
+
+.hero__title {
+    margin-bottom: 20px;
+    color: var(--white);
+    font-size: clamp(2.25rem, 5.5vw, 3.75rem);
+    font-weight: 700;
+}
+
+.hero__text {
+    max-width: 560px;
+    margin-bottom: 36px;
+    color: rgba(255, 255, 255, 0.88);
+    font-size: 1.1rem;
+}
+
+/* ---------- Search box ---------- */
+.search-box {
+    max-width: 940px;
+    padding: 12px;
+    border-radius: var(--radius);
+    background: var(--white);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+}
+
+.search-box__fields {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+    align-items: start; /* fields stay level even when one shows an error */
+}
+
+.search-field {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 6px 16px;
+    border-right: 1px solid var(--border);
+}
+
+.search-field:nth-child(3) { border-right: none; }
+.search-field > .icon { margin-top: 26px; color: var(--sky); }
+.search-field__body { flex: 1; min-width: 0; }
+
+.search-field label {
+    display: block;
+    margin-bottom: 2px;
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.search-field input,
+.search-field select {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--navy);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transition), border-color var(--transition);
+}
+
+.search-field input:hover,
+.search-field select:hover { background: var(--bg-alt); }
+
+.search-field input:focus,
+.search-field select:focus { border-color: var(--sky); background: var(--sky-light); outline: none; }
+
+.search-box__submit { align-self: center; height: 56px; }
+.search-box .form-message { margin: 12px 4px 0; }
+
+/* ---------- Hero stats ---------- */
+.hero__stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 40px;
+    margin-top: 32px;
+}
+
+.hero__stats strong {
+    margin-right: 4px;
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: 600;
+}
+
+.hero__stats span { color: rgba(255, 255, 255, 0.75); font-size: 0.9rem; }
+
+/* ---------- Popular destinations ---------- */
+.destination-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+}
+
+.destination-card {
+    position: relative;
+    display: block;
+    aspect-ratio: 5 / 6;
+    overflow: hidden;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+.destination-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+}
+
+/* Dark fade at the bottom behind the name */
+.destination-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 45%, rgba(7, 26, 51, 0.85) 100%);
+}
+
+.destination-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.destination-card:hover img { transform: scale(1.08); }
+
+.destination-card__info {
+    position: absolute;
+    left: 20px;
+    right: 20px;
+    bottom: 18px;
+    z-index: 1;
+    color: var(--white);
+}
+
+.destination-card__name {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 1.35rem;
+    font-weight: 600;
+}
+
+.destination-card__count { font-size: 0.85rem; color: rgba(255, 255, 255, 0.8); }
+
+/* ---------- Icon box (How it works + Why choose us) ---------- */
+.icon-box {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 20px;
+    border-radius: var(--radius-sm);
+    background: var(--sky-light);
+    color: var(--sky);
+}
+
+.icon-box--solid { background: var(--sky); color: var(--white); }
+
+/* ---------- How it works ---------- */
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.step-card {
+    position: relative;
+    padding: 32px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-alt);
+    transition: transform var(--transition), box-shadow var(--transition), background-color var(--transition);
+}
+
+.step-card:hover { transform: translateY(-4px); background: var(--white); box-shadow: var(--shadow); }
+
+.step-card__number {
+    position: absolute;
+    top: 24px;
+    right: 28px;
+    color: var(--sky-light);
+    font-family: var(--font-heading);
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.step-card__title { font-size: 1.25rem; font-weight: 600; }
+.step-card__text { margin: 0; color: var(--text-muted); }
+
+/* ---------- Why choose Book Easy ---------- */
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+}
+
+.feature-card {
+    padding: 28px 24px;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: var(--radius);
+    background: rgba(255, 255, 255, 0.04);
+    transition: transform var(--transition), border-color var(--transition), background-color var(--transition);
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--sky);
+    background: rgba(14, 165, 233, 0.08);
+}
+
+.feature-card__title { font-size: 1.05rem; font-weight: 600; }
+.feature-card__text { margin: 0; font-size: 0.9rem; }
+
+/* ---------- Testimonials ---------- */
+.testimonial-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+}
+
+.testimonial-card {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+}
+
+.testimonial-card__stars { display: flex; gap: 2px; margin-bottom: 16px; color: var(--star); }
+.testimonial-card__stars .icon { width: 18px; height: 18px; }
+
+.testimonial-card__quote { flex: 1; margin: 0 0 24px; }
+
+.testimonial-card__author { display: flex; align-items: center; gap: 12px; }
+.testimonial-card__author strong { display: block; color: var(--navy); font-size: 0.95rem; }
+.testimonial-card__author small { color: var(--text-muted); font-size: 0.8rem; }
+
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--white);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+/* ---------- Call to action ---------- */
+.cta {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    align-items: center;
+    gap: 40px;
+    padding: 56px;
+    border-radius: var(--radius-lg);
+    background: var(--sky);
+    color: var(--white);
+}
+
+.cta__title { color: var(--white); font-size: clamp(1.75rem, 3.5vw, 2.5rem); font-weight: 600; }
+.cta__text { margin-bottom: 28px; font-size: 1.05rem; color: rgba(255, 255, 255, 0.92); }
+.cta__actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+.cta__image {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+}
+
+/* ---------- Responsive ---------- */
+
+/* Tablet */
+@media (max-width: 1024px) {
+    .search-box__fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .search-box__submit { grid-column: 1 / -1; margin-top: 8px; }
+    .destination-grid,
+    .feature-grid { grid-template-columns: repeat(2, 1fr); }
+    .destination-card { aspect-ratio: 4 / 3; }
+    .steps-grid,
+    .testimonial-grid { grid-template-columns: 1fr; max-width: 640px; margin: 0 auto; }
+    .cta { grid-template-columns: 1fr; padding: 40px; }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+    .hero { padding: 64px 0 56px; }
+    .hero__text { font-size: 1rem; }
+
+    /* Search fields stack on top of each other */
+    .search-box__fields { grid-template-columns: 1fr; }
+    .search-field { border-right: none; border-bottom: 1px solid var(--border); padding: 8px; }
+    .search-field:nth-child(3) { border-bottom: none; }
+    .search-box__submit { height: 52px; }
+
+    .hero__stats { gap: 8px 24px; }
+
+    .destination-grid { gap: 12px; }
+    .destination-card__info { left: 14px; bottom: 12px; }
+    .destination-card__name { font-size: 1.05rem; }
+
+    .feature-grid { grid-template-columns: 1fr; }
+    .step-card { padding: 24px; }
+    .cta { padding: 28px 20px; }
+    .cta__actions .btn { flex: 1; }
+}

@@ -20,3 +20,29 @@
 **Next steps:**
 - Show the Figma prototype to the supervisor and collect feedback
 - Plan Week 2 (Sprint 2): user registration, login and authentication
+
+---
+
+## Week 2 (Sprint 2) – Frontend, Phase 1: Basic structure
+**Sprint goal:** Build the responsive homepage from the Figma design (HTML, CSS, vanilla JavaScript, PHP includes; no frameworks)
+
+| Task | Status | Notes |
+|---|---|---|
+| Homepage (Task 1) | 🟡 Built – awaiting my review | Navbar, hero + search, popular destinations, featured packages, how it works, why choose us, testimonials, call to action, footer |
+
+**What was built:**
+- Shared layout: `includes/header.php` (navbar) and `includes/footer.php`, so every page has the same menu and footer
+- `includes/functions.php`: `e()` escapes output against XSS, `url()`/`asset()` build links, `icon()` gives inline SVG icons
+- `includes/package-card.php`: a reusable package card, also to be used on the listing page
+- CSS split into `style.css` (global: colour variables, buttons, navbar, cards, forms, footer) and `home.css` (homepage only)
+- JavaScript: `main.js` (mobile menu, header shadow), `validation.js` (reusable validation helpers for all forms), `home.js` (search form)
+- Search form validation: destination required, date required and not in the past, travellers a whole number 1–20. Errors appear under each field, fields are highlighted, errors clear as the user fixes them, and submission is blocked until valid
+- Accessibility: skip link, labels on every field, `aria-invalid`/`aria-live` error messages, `aria-expanded` menu button, Escape closes the menu, visible keyboard focus, reduced-motion support
+- Destination photos exported from Figma as compressed JPGs (`assets/images/destinations/`)
+
+**Testing:** checked at 1440px (desktop), 768px (tablet) and 375px (mobile): no horizontal scrolling, menu collapses to a hamburger below 900px. Validation tested with empty, past-date, 0, 2.5 and 25 values. A valid search sends `destination`, `travel_date` and `travellers` to `pages/packages.php`.
+
+**Known limitations (planned):**
+- Package and destination data is sample data in `index.php`; it will be loaded from MySQL in the backend phase
+- `pages/packages.php`, `login.php` and `register.php` are not built yet, so those links show 404 until Phases 2–3
+- The search will also be validated in PHP on the server when the listing page is built

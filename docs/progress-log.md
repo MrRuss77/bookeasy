@@ -30,7 +30,8 @@
 |---|---|---|
 | Homepage (Task 1) | ✅ Done | Navbar, hero + search, popular destinations, featured packages, how it works, why choose us, testimonials, call to action, footer |
 | Registration page (Phase 2, Task 1) | ✅ Done (frontend) | `frontend/pages/register.php`, `assets/css/auth.css`, `assets/js/register.js` |
-| Login page (Phase 2, Task 2) | 🟡 Built – awaiting my review | `frontend/pages/login.php`, `assets/js/login.js` |
+| Login page (Phase 2, Task 2) | ✅ Done (frontend) | `frontend/pages/login.php`, `assets/js/login.js` |
+| Forgot password page (Phase 2, Task 3) | 🟡 Built – awaiting my review | `frontend/pages/forgot-password.php`, `assets/js/forgot-password.js` |
 
 **What was built:**
 - Shared layout: `includes/header.php` (navbar) and `includes/footer.php`, so every page has the same menu and footer
@@ -77,8 +78,21 @@
 
 **Testing:** empty submit (both errors shown, focus moves to email), invalid email, errors clear once fixed, valid form shows the success message, show/hide password with the keyboard (Tab + Enter), Remember me ticks, links point to register and forgot-password. Register page and homepage rechecked after the shared-template change. Checked at 1440px and 375px.
 
-**Planned for the backend phase:** `password_verify()`, one general error "Incorrect email or password" (so attackers cannot find out which emails are registered), `session_regenerate_id()` after login, and a secure remember-me token. The "Forgot password?" link shows 404 until Phase 2, Task 3.
+**Planned for the backend phase:** `password_verify()`, one general error "Incorrect email or password" (so attackers cannot find out which emails are registered), `session_regenerate_id()` after login, and a secure remember-me token. The "Forgot password?" link now opens the forgot password page.
 
+### Forgot password page (Phase 2, Task 3)
+**Built:** `frontend/pages/forgot-password.php`. There was no Figma screen for this page, so it follows the login design: shared photo panel (Phewa Lake photo), key icon, heading, one email field, "Send Reset Link" button and "Back to log in" link.
+
+**Validation (`forgot-password.js`):** email required and valid format; errors shown under the field and cleared when fixed; focus returns to the field on error.
+
+**Testing:** empty submit, "a b@c.com", "russ@example", valid email (success message), message hides when the email is edited, link from the login page works, "Back to log in" works. Checked at 1440px and 375px, no console errors.
+
+**Honest limitation:** no email is sent yet. A valid form shows "Email looks valid. Sending reset links will be connected in the backend phase."
+
+**Planned for the backend phase (security):**
+- A `password_resets` table storing a *hashed* random token with a 30-minute expiry
+- An email with a one-time reset link, and a new `reset-password.php` page to choose the new password
+- The same reply for every email ("If an account exists for this email, we've sent a reset link") so the page cannot be used to discover who has an account
 ### Project restructure: frontend / backend
 The project is now split into `frontend/` (pages, templates, CSS, JS, images) and `backend/` (config, form handlers, APIs, database SQL). Files were moved with `git mv` so their history is kept. The root `index.php` redirects to `frontend/index.php`, and `BASE_URL` is now `/bookeasy/frontend/`.
 

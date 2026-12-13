@@ -36,6 +36,36 @@
         url('../images/destinations/sarangkot.jpg');
 }
 
+.auth__visual--forgot {
+    background-image:
+        linear-gradient(180deg, rgba(7, 26, 51, 0.2) 0%, rgba(7, 26, 51, 0.35) 45%, rgba(7, 26, 51, 0.92) 100%),
+        url('../images/destinations/pokhara.jpg');
+}
+
+/* Round icon above the heading (forgot password) */
+.auth__icon {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 24px;
+    border-radius: 50%;
+}
+
+.auth__icon .icon { width: 26px; height: 26px; }
+
+/* "← Back to log in" */
+.auth__back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    transition: color var(--transition);
+}
+
+.auth__back:hover { color: var(--navy); }
+.auth__back .icon { width: 16px; height: 16px; transition: transform var(--transition); }
+.auth__back:hover .icon { transform: translateX(-3px); }
+
 .auth__visual-text {
     max-width: 500px;
     margin-bottom: 24px;

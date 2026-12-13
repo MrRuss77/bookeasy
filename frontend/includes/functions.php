@@ -60,6 +60,8 @@ function icon(string $name, string $class = 'icon'): string
         'clock'        => '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
         'star'         => '<path fill="currentColor" stroke="none" d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
         'arrow-right'  => '<path d="M5 12h14M12 5l7 7-7 7"/>',
+        'arrow-left'   => '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+        'key'          => '<circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/>',
         'menu'         => '<path d="M4 6h16M4 12h16M4 18h16"/>',
         'close'        => '<path d="M18 6 6 18M6 6l12 12"/>',
         'box'          => '<path d="M21 8 12 3 3 8v8l9 5 9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/>',

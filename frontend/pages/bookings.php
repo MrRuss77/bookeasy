@@ -2,15 +2,13 @@
 /**
  * Book Easy – My Bookings (all bookings with status filter tabs)
  * URL: http://localhost/bookeasy/frontend/pages/bookings.php?status=upcoming
- * PREVIEW: sample bookings until Phase 8.
+ * Only the logged-in user's own bookings are shown.
  */
 require_once __DIR__ . '/../../backend/config/config.php';
 require_once __DIR__ . '/../includes/functions.php';
-require_once __DIR__ . '/../../backend/includes/packages.php';
-require_once __DIR__ . '/../../backend/includes/session.php';
 require_once __DIR__ . '/../../backend/includes/account.php';
 
-startSecureSession();
+requireLogin();
 
 // The filter must be one of the known tabs; anything else shows "All"
 $filter = $_GET['status'] ?? 'all';

@@ -3,9 +3,10 @@
  * Book Easy – tour package logic (BACKEND)
  *
  * Everything about finding, filtering and sorting packages lives here, so the
- * pages only display results. Phase 8 will change getActivePackages() to read
- * from MySQL with PDO; the functions below and the pages can stay the same.
+ * pages only display results. Packages come from MySQL (tour_packages and the
+ * tables linked to it). Every query uses a prepared statement (see db.php).
  */
+require_once __DIR__ . '/db.php';
 
 const PACKAGES_PER_PAGE = 6;
 const MAX_TRAVELLERS    = 20;
@@ -15,7 +16,7 @@ const MAX_PRICE_FILTER  = 10000000; // Rs 1 crore – anything above is not a re
 const DURATION_FILTERS = [
     '1-3' => ['label' => '1–3 days', 'min' => 1, 'max' => 3],
     '4-7' => ['label' => '4–7 days', 'min' => 4, 'max' => 7],
-    '8+'  => ['label' => '8+ days',  'min' => 8, 'max' => PHP_INT_MAX],
+    '8+'  => ['label' => '8+ days',  'min' => 8, 'max' => 255],
 ];
 
 // Sort options: value in the URL => label in the dropdown
@@ -27,39 +28,59 @@ const SORT_OPTIONS = [
     'rating_desc'  => 'Top rated',
 ];
 
+// The ORDER BY for each sort option. Column names cannot be sent as ? values,
+// so the SQL is only ever picked from this fixed list, never built from the URL.
+const SORT_SQL = [
+    'recommended'  => 'is_featured DESC, package_id',
+    'price_asc'    => 'price ASC, package_id',
+    'price_desc'   => 'price DESC, package_id',
+    'duration_asc' => 'duration_days ASC, package_id',
+    'rating_desc'  => 'rating DESC, package_id',
+];
+
+// The columns every package query returns, renamed to the keys the pages use
+const PACKAGE_COLUMNS = 'package_id AS id, title, destination, description, overview, duration_days,
+                         price, max_people, image, rating, is_featured AS featured, status';
+
 /* ---------- Reading packages ---------- */
+
+/** Turn a database row into the array the pages use (numbers as numbers). */
+function packageFromRow(array $row): array
+{
+    $row['id']            = (int) $row['id'];
+    $row['duration_days'] = (int) $row['duration_days'];
+    $row['max_people']    = (int) $row['max_people'];
+    $row['price']         = (float) $row['price'];
+    $row['rating']        = (float) $row['rating'];
+    $row['featured']      = (bool) $row['featured'];
+    return $row;
+}
 
 /** All packages customers may see (status = 'active'). */
 function getActivePackages(): array
 {
-    static $packages = null; // load once per page request
+    $rows = dbQuery('SELECT ' . PACKAGE_COLUMNS . " FROM tour_packages WHERE status = 'active' ORDER BY package_id")->fetchAll();
+    return array_map('packageFromRow', $rows);
+}
 
-    if ($packages === null) {
-        // PHASE 8: replace with
-        //   SELECT * FROM tour_packages WHERE status = 'active'
-        $allPackages = require __DIR__ . '/../data/sample-packages.php';
-        $packages = array_values(array_filter(
-            $allPackages,
-            fn(array $package) => $package['status'] === 'active'
-        ));
-    }
-
-    return $packages;
+/** How many active packages there are (homepage). */
+function countActivePackages(): int
+{
+    return (int) dbQuery("SELECT COUNT(*) FROM tour_packages WHERE status = 'active'")->fetchColumn();
 }
 
 /**
  * One active package by its id, or null if there is no such (active) package.
- * PHASE 8: SELECT * FROM tour_packages WHERE package_id = ? AND status = 'active'
- *          (a prepared statement, so the id can never change the SQL)
+ * The id is sent as a ? value, so it can never change the SQL.
  */
 function getPackageById(int $id): ?array
 {
-    foreach (getActivePackages() as $package) {
-        if ($package['id'] === $id) {
-            return $package;
-        }
+    static $cache = [];
+    if (!array_key_exists($id, $cache)) {
+        $row = dbQuery('SELECT ' . PACKAGE_COLUMNS . " FROM tour_packages WHERE package_id = ? AND status = 'active'", [$id])->fetch();
+        $cache[$id] = $row ? packageFromRow($row) : null;
     }
-    return null;
+    return $cache[$id];
 }
 
 /**
@@ -69,52 +90,77 @@ function getPackageById(int $id): ?array
  */
 function getPackageDetails(int $id): ?array
 {
+    static $cache = [];
+    if (array_key_exists($id, $cache)) {
+        return $cache[$id];
+    }
+
     $package = getPackageById($id);
     if ($package === null) {
-        return null;
+        return $cache[$id] = null;
     }
 
-    // PHASE 8: SELECT ... FROM itinerary_days WHERE package_id = ? ORDER BY day_number
-    //          SELECT ... FROM activities WHERE day_id = ? ORDER BY sort_order, start_time
-    $allDetails = require __DIR__ . '/../data/sample-package-details.php';
-    $details = $allDetails[$id] ?? [];
+    $gallery = dbQuery(
+        'SELECT file_name AS file, alt_text AS alt FROM package_images WHERE package_id = ? ORDER BY sort_order',
+        [$id]
+    )->fetchAll();
 
-    // Number the days (Day 1, Day 2 ...) in the order they are listed, and give
-    // every activity an id. Sample ids are package id × 100 + a counter
-    // (package 1 → 101, 102 ...). PHASE 8: these become activities.activity_id.
-    $days = [];
-    $counter = 0;
-    foreach ($details['days'] ?? [] as $index => $day) {
-        $day['day_number'] = $index + 1;
-        $day['base']       = $day['base'] ?? $package['destination'];
-        $day['free_from']  = $day['free_from'] ?? null;
-        $day['free_until'] = $day['free_until'] ?? null;
-
-        $activities = [];
-        foreach ($day['activities'] ?? [] as $activity) {
-            $counter++;
-            $activity['id']           = $id * 100 + $counter;
-            $activity['fixed']        = !empty($activity['fixed']);
-            $activity['original_day'] = $day['day_number'];
-            $activities[] = $activity;
+    $included = $notIncluded = [];
+    $items = dbQuery('SELECT item, is_included FROM package_inclusions WHERE package_id = ? ORDER BY sort_order', [$id]);
+    foreach ($items as $item) {
+        if ($item['is_included']) {
+            $included[] = $item['item'];
+        } else {
+            $notIncluded[] = $item['item'];
         }
-        $day['activities'] = $activities;
-        $days[] = $day;
     }
 
-    return $package + [
-        'overview'     => $details['overview'] ?? $package['description'],
-        'gallery'      => $details['gallery'] ?? [],
-        'included'     => $details['included'] ?? [],
-        'not_included' => $details['not_included'] ?? [],
-        'days'         => $days,
+    // TIME_FORMAT gives "07:30" instead of "07:30:00", which the itinerary rules compare as text
+    $days = [];
+    $dayRows = dbQuery(
+        "SELECT day_id, day_number, title, description, base,
+                TIME_FORMAT(free_from, '%H:%i') AS free_from, TIME_FORMAT(free_until, '%H:%i') AS free_until
+         FROM itinerary_days WHERE package_id = ? ORDER BY day_number",
+        [$id]
+    )->fetchAll();
+    foreach ($dayRows as $day) {
+        $day['day_number'] = (int) $day['day_number'];
+        $day['activities'] = [];
+        $days[$day['day_id']] = $day;
+    }
+
+    $activityRows = dbQuery(
+        "SELECT a.activity_id AS id, a.day_id, a.name, a.description, a.location, a.is_fixed,
+                TIME_FORMAT(a.start_time, '%H:%i') AS start_time
+         FROM activities a
+         JOIN itinerary_days d ON d.day_id = a.day_id
+         WHERE d.package_id = ?
+         ORDER BY d.day_number, a.sort_order, a.start_time",
+        [$id]
+    )->fetchAll();
+    foreach ($activityRows as $activity) {
+        $day = &$days[$activity['day_id']];
+        $activity['id']           = (int) $activity['id'];
+        $activity['fixed']        = (bool) $activity['is_fixed'];
+        $activity['original_day'] = $day['day_number'];
+        unset($activity['day_id'], $activity['is_fixed']);
+        $day['activities'][] = $activity;
+        unset($day);
+    }
+
+    return $cache[$id] = $package + [
+        'overview'     => $package['overview'] ?: $package['description'],
+        'gallery'      => $gallery,
+        'included'     => $included,
+        'not_included' => $notIncluded,
+        'days'         => array_values($days),
     ];
 }
 
 /** Read a package id from the URL. Returns a positive whole number, or null. */
 function readPackageId($value): ?int
 {
-    $id = readWholeNumber(is_string($value) ? $value : '', 1, PHP_INT_MAX);
+    $id = readWholeNumber(is_string($value) ? $value : '', 1, 4294967295);
     return is_int($id) ? $id : null;
 }
 
@@ -152,6 +198,9 @@ function readBookingSelection(array $query, array $package, bool $isSubmitted): 
         $errors['travellers'] = 'Travellers must be a whole number from 1 to ' . $maxPeople . '.';
         $travellers = null;
     } elseif ($travellers === null) {
+        if ($isSubmitted) {
+            $errors['travellers'] = 'Enter the number of travellers.';
+        }
         $travellers    = min(2, $maxPeople); // sensible starting value, as in the design
         $travellersRaw = (string) $travellers;
     }
@@ -177,17 +226,24 @@ function formatDuration(int $days): string
 /** Packages marked as featured, for the homepage. */
 function getFeaturedPackages(int $limit = 3): array
 {
-    $featured = array_filter(getActivePackages(), fn(array $package) => !empty($package['featured']));
-    return array_slice(array_values($featured), 0, $limit);
+    $rows = dbQuery(
+        'SELECT ' . PACKAGE_COLUMNS . " FROM tour_packages
+         WHERE status = 'active' AND is_featured = 1
+         ORDER BY package_id LIMIT " . max(1, $limit)   // $limit is an int, never user text
+    )->fetchAll();
+    return array_map('packageFromRow', $rows);
 }
 
 /** ['Pokhara' => 3, 'Chitwan' => 2, ...] – how many active packages each destination has. */
 function getDestinationCounts(): array
 {
-    $counts = [];
-    foreach (getActivePackages() as $package) {
-        $name = $package['destination'];
-        $counts[$name] = ($counts[$name] ?? 0) + 1;
+    static $counts = null;
+    if ($counts === null) {
+        $rows = dbQuery(
+            "SELECT destination, COUNT(*) AS total FROM tour_packages
+             WHERE status = 'active' GROUP BY destination ORDER BY MIN(package_id)"
+        )->fetchAll();
+        $counts = array_map('intval', array_column($rows, 'total', 'destination'));
     }
     return $counts;
 }
@@ -203,7 +259,7 @@ function readWholeNumber($value, int $min, int $max)
     if (!is_string($value) || trim($value) === '') {
         return null;
     }
-    if (!preg_match('/^\d+$/', trim($value))) {
+    if (!preg_match('/^\d{1,10}$/', trim($value))) {
         return false;
     }
     $number = (int) $value;
@@ -213,7 +269,7 @@ function readWholeNumber($value, int $min, int $max)
 /**
  * Check a travel date in the "YYYY-MM-DD" format.
  * Returns an error message, or '' when the date is fine.
- * Used by the listing filters and the booking card on the details page.
+ * Used by the listing filters, the booking card and checkout.
  */
 function checkTravelDate(string $value): string
 {
@@ -316,69 +372,64 @@ function readPackageFilters(array $query): array
     ];
 }
 
-/* ---------- Filtering, sorting and pages ---------- */
-
-/** Keep only the packages that match every filter. */
-function filterPackages(array $packages, array $filters): array
-{
-    return array_values(array_filter($packages, function (array $package) use ($filters) {
-        if ($filters['q'] !== '') {
-            $haystack = $package['title'] . ' ' . $package['destination'] . ' ' . $package['description'];
-            if (mb_stripos($haystack, $filters['q']) === false) {
-                return false;
-            }
-        }
-        if ($filters['destinations'] && !in_array($package['destination'], $filters['destinations'], true)) {
-            return false;
-        }
-        if ($filters['min_price'] !== null && $package['price'] < $filters['min_price']) {
-            return false;
-        }
-        if ($filters['max_price'] !== null && $package['price'] > $filters['max_price']) {
-            return false;
-        }
-        if ($filters['duration'] !== '') {
-            $range = DURATION_FILTERS[$filters['duration']];
-            if ($package['duration_days'] < $range['min'] || $package['duration_days'] > $range['max']) {
-                return false;
-            }
-        }
-        if ($filters['travellers'] !== null && $package['max_people'] < $filters['travellers']) {
-            return false; // group too small for this many travellers
-        }
-        return true;
-    }));
-}
-
-/** Put packages in the chosen order. 'recommended' keeps the original order. */
-function sortPackages(array $packages, string $sort): array
-{
-    $compare = [
-        'price_asc'    => fn($a, $b) => $a['price'] <=> $b['price'],
-        'price_desc'   => fn($a, $b) => $b['price'] <=> $a['price'],
-        'duration_asc' => fn($a, $b) => $a['duration_days'] <=> $b['duration_days'],
-        'rating_desc'  => fn($a, $b) => $b['rating'] <=> $a['rating'],
-    ];
-
-    if (isset($compare[$sort])) {
-        usort($packages, $compare[$sort]);
-    }
-    return $packages;
-}
+/* ---------- Searching (filters, sorting and pages in one SQL query) ---------- */
 
 /**
- * Cut the list into pages.
+ * Find the active packages that match every filter, sorted, one page at a time.
+ * The WHERE clause is built from fixed pieces of SQL; every value the user
+ * chose is sent separately as a ? value.
+ *
  * Returns the packages for this page plus the numbers needed for "Showing 1–6 of 12".
  */
-function paginatePackages(array $packages, int $page): array
+function searchPackages(array $filters): array
 {
-    $total      = count($packages);
+    $where  = ["status = 'active'"];
+    $values = [];
+
+    if ($filters['q'] !== '') {
+        // \, % and _ have special meanings in LIKE, so they are escaped first
+        $like = '%' . addcslashes($filters['q'], '\\%_') . '%';
+        $where[] = '(title LIKE ? OR destination LIKE ? OR description LIKE ?)';
+        array_push($values, $like, $like, $like);
+    }
+    if ($filters['destinations']) {
+        // One ? per chosen destination: IN (?, ?)
+        $where[] = 'destination IN (' . implode(', ', array_fill(0, count($filters['destinations']), '?')) . ')';
+        array_push($values, ...$filters['destinations']);
+    }
+    if ($filters['min_price'] !== null) {
+        $where[]  = 'price >= ?';
+        $values[] = $filters['min_price'];
+    }
+    if ($filters['max_price'] !== null) {
+        $where[]  = 'price <= ?';
+        $values[] = $filters['max_price'];
+    }
+    if ($filters['duration'] !== '') {
+        $range = DURATION_FILTERS[$filters['duration']];
+        $where[] = 'duration_days BETWEEN ? AND ?';
+        array_push($values, $range['min'], $range['max']);
+    }
+    if ($filters['travellers'] !== null) {
+        $where[]  = 'max_people >= ?';   // the group must be big enough
+        $values[] = $filters['travellers'];
+    }
+    $whereSql = implode(' AND ', $where);
+
+    $total      = (int) dbQuery("SELECT COUNT(*) FROM tour_packages WHERE $whereSql", $values)->fetchColumn();
     $totalPages = max(1, (int) ceil($total / PACKAGES_PER_PAGE));
-    $page       = min($page, $totalPages); // page 99 of 2 becomes page 2
+    $page       = min($filters['page'], $totalPages); // page 99 of 2 becomes page 2
     $offset     = ($page - 1) * PACKAGES_PER_PAGE;
 
+    $orderBy = SORT_SQL[$filters['sort']] ?? SORT_SQL['recommended'];
+    $rows = dbQuery(
+        'SELECT ' . PACKAGE_COLUMNS . " FROM tour_packages WHERE $whereSql
+         ORDER BY $orderBy LIMIT " . PACKAGES_PER_PAGE . ' OFFSET ' . (int) $offset,
+        $values
+    )->fetchAll();
+
     return [
-        'items'      => array_slice($packages, $offset, PACKAGES_PER_PAGE),
+        'items'      => array_map('packageFromRow', $rows),
         'total'      => $total,
         'page'       => $page,
         'totalPages' => $totalPages,

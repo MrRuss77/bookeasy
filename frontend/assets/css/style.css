@@ -318,6 +318,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .nav-link.is-active { color: var(--sky); font-weight: 600; }
 
 .nav-actions { display: flex; gap: 12px; }
+/* The "Log out" form should behave like its button (same size and spacing) */
+.nav-actions form { display: contents; }
 
 .nav-toggle {
     display: none; /* shown on small screens only */
@@ -600,6 +602,7 @@ select.is-valid { border-color: var(--success) !important; }
 .btn--block { width: 100%; }
 .form-message--error { background: var(--error-light); color: var(--error); }
 .form-message--success { background: var(--success-light); color: var(--success); }
+.form-message--info { background: var(--sky-light); color: var(--navy); }
 
 /* ---------- 8b. Inner page parts (listing, details, dashboard) ---------- */
 

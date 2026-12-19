@@ -35,7 +35,8 @@
 | Tour packages listing (Phase 4) | ✅ Done | `frontend/pages/packages.php`, `backend/includes/packages.php`, `backend/data/sample-packages.php`, `assets/css/packages.css`, `assets/js/packages.js` |
 | Package details (Phase 5) | ✅ Done | `frontend/pages/package-details.php`, `backend/data/sample-package-details.php`, `assets/css/package-details.css`, `assets/js/package-details.js` |
 | Itinerary customisation (Phase 6) | ✅ Done | `frontend/pages/customise-itinerary.php`, `backend/includes/itinerary.php`, `backend/includes/session.php`, `backend/handlers/itinerary.php`, `assets/css/customise-itinerary.css`, `assets/js/customise-itinerary.js` |
-| User dashboard (Phase 7) | 🟡 Built – awaiting my review | `frontend/pages/dashboard.php`, `bookings.php`, `booking.php`, `profile.php`, `includes/account-layout-*.php`, `bookings-table.php`, `payments-table.php`, `backend/includes/account.php`, `backend/handlers/profile.php`, `backend/data/sample-account.php`, `assets/css/account.css`, `assets/js/profile.js` |
+| User dashboard (Phase 7) | ✅ Done | `frontend/pages/dashboard.php`, `bookings.php`, `booking.php`, `profile.php`, `includes/account-layout-*.php`, `bookings-table.php`, `payments-table.php`, `backend/includes/account.php`, `backend/handlers/profile.php`, `assets/css/account.css`, `assets/js/profile.js` |
+| PHP/MySQL integration, login, booking and payment (Phase 8) | 🟡 Built – awaiting my review | `backend/includes/db.php`, `auth.php`, `validation.php`, `bookings.php`; `backend/handlers/auth.php`, `booking.php`; `backend/database/seed.sql`; `frontend/pages/checkout.php`, `payment.php`, `logout.php`; `assets/js/account.js` |
 
 **What was built:**
 - Shared layout: `includes/header.php` (navbar) and `includes/footer.php`, so every page has the same menu and footer
@@ -139,6 +140,29 @@
 **Problem found and fixed:** when the travellers number was invalid (e.g. 30), the box was quietly reset to 2 while still marked as an error, which was confusing. Now it keeps what the user typed and shows "–" as the total until it is fixed.
 
 **Honest limitations:** Book Now does not create a booking yet. A valid form shows "Your choices are valid … nothing has been booked yet"; real bookings and payment come in Phase 8. Not built yet from the design: the "Customise Itinerary" button (Phase 6), the weather and flights boxes (external APIs, later), reviews (no reviews table yet), and the logged-in navbar (Phase 7/8). The gallery shows only the real photos we have for each place, instead of the design's "+8 photos".
+### PHP/MySQL integration (Phase 8)
+**Database:** `bookeasy.sql` updated (itinerary columns from Phase 6, `saved_itineraries`, `login_attempts`, `payments.is_test`); `seed.sql` loads the 13 packages, 58 itinerary days and 121 activities that were sample PHP files (now deleted). The website connects as `bookeasy_app`, a MySQL user that can only SELECT/INSERT/UPDATE/DELETE in `bookeasy` (it cannot DROP tables). The password is in `database.php`, which is not on GitHub.
+
+**Security:**
+- PDO with prepared statements for every query (`?` placeholders); sorting uses a fixed list of allowed `ORDER BY` values; search escapes `%` and `_`.
+- Passwords: `password_hash()` / `password_verify()`; the same "Incorrect email or password." message for unknown emails and wrong passwords (with a dummy hash so the timing is the same too).
+- Login throttling: 5 failed attempts per email (or 20 per IP) lock login for 15 minutes.
+- `session_regenerate_id()` on login and password change; 2-hour idle timeout; logout is a POST form with a CSRF token.
+- CSRF token on every form that changes data; `?next=` after login only accepts pages of this site (no open redirect).
+- Every account page calls `requireLogin()`; bookings are read with `WHERE booking_ref = ? AND user_id = ?`, so another user's booking shows "not found".
+- Booking price is always calculated from the database, never from the form; a booking is saved in one transaction with its itinerary; the same tour on the same date cannot be booked twice.
+- Security headers (`X-Frame-Options`, `nosniff`, `Referrer-Policy`) and `Cache-Control: no-store` on account pages.
+
+**Flow:** Book Now → login/register (comes back to the trip) → checkout (review) → booking saved as *Pending* → payment page → *Confirmed*. Pending bookings can be cancelled. A booking's itinerary can be customised from the booking page (saved in `booking_activities`). Itineraries a visitor saved before logging in are moved into their account.
+
+**Testing:** 81 automated HTTP tests passed (register, login, lockout, logout, open redirect, CSRF, access to another user's booking, tampered checkout values, duplicate booking, payment success/failure/twice, cancel rules, profile and password change, all public pages); 7 database constraint tests in `test_constraints.sql` updated and passing; checked in the browser at desktop and 375px. Test accounts were deleted afterwards.
+
+**Honest limitations:**
+- Payments are **test mode** only: no money is taken, and every payment is stored with `is_test = 1` and a `TEST-` transaction id. A real Khalti/eSewa connection needs merchant accounts.
+- Forgot password does not send an email yet (needs an email server); the page says so.
+- "Remember me" was removed rather than built unsafely.
+- Registering with an email that already exists says so, which shows that the email has an account (common trade-off for usability).
+
 ### User dashboard (Phase 7)
 **Built** from the Figma design, with a shared sidebar menu (Dashboard, My Bookings, Saved Itineraries, Payment History, Profile):
 - **Dashboard** (`pages/dashboard.php`): welcome, profile card, numbers (upcoming trips, bookings, saved itineraries), next-trip banner with a countdown, upcoming trips (View Itinerary / Customise), recent bookings, payment history and saved itineraries.
@@ -146,7 +170,7 @@
 - **Booking details** (`pages/booking.php?ref=BE-2026-00012`): trip dates, travellers, total, status explained, countdown, its payments. Customise is offered only for upcoming trips. Unknown or badly formatted references show "Booking not found" (404).
 - **Profile** (`pages/profile.php`): edit name, email and phone. Checked in JavaScript and again in PHP (CSRF token, same rules as registration, phone format per country). Saved with Post/Redirect/Get.
 
-**Honest about what is real:** login and bookings do not exist until Phase 8, so the account, bookings and payments are sample data (`backend/data/sample-account.php`), and every account page shows a "Preview with sample data" notice saying nothing was booked or paid. **Real now:** the saved itineraries list (from Phase 6, with how long ago each was saved and how many changes) and profile edits (kept for the browser session). In Phase 8 the functions in `backend/includes/account.php` switch to prepared statements with `WHERE user_id = ?`, so a user only sees their own bookings; the pages do not change.
+**Honest about what is real:** login and bookings do not exist until Phase 8, so the account, bookings and payments were sample data, with a "Preview with sample data" notice (replaced by real data in Phase 8). **Real now:** the saved itineraries list (from Phase 6, with how long ago each was saved and how many changes) and profile edits (kept for the browser session). In Phase 8 the functions in `backend/includes/account.php` switch to prepared statements with `WHERE user_id = ?`, so a user only sees their own bookings; the pages do not change.
 
 **Reusable parts:** `statusBadge()` (coloured status labels with a dot, so status never depends on colour alone; will be reused on admin pages), the bookings and payments tables, and the account layout. The register form's name, email and phone checks moved into `validation.js` so the register and profile forms share one copy.
 

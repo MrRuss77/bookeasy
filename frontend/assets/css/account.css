@@ -82,6 +82,9 @@
 .account-sidebar__back:hover { color: var(--navy); }
 .account-sidebar__back .icon { width: 18px; height: 18px; }
 
+.account-sidebar__links { display: grid; gap: 14px; }
+.account-sidebar__logout { border: 0; background: none; font: inherit; font-size: 0.9rem; cursor: pointer; }
+
 .account__main {
     display: grid;
     grid-template-columns: minmax(0, 1fr); /* never wider than the screen */
@@ -104,6 +107,7 @@
 .account-header__text { margin: 0; color: var(--text-muted); }
 .account-header .btn { flex-shrink: 0; }
 
+.test-notice,
 .preview-notice {
     display: flex;
     gap: 12px;
@@ -115,8 +119,13 @@
     font-size: 0.875rem;
 }
 
+.test-notice p,
 .preview-notice p { margin: 0; }
+.test-notice .icon,
 .preview-notice .icon { flex-shrink: 0; width: 20px; height: 20px; margin-top: 1px; color: var(--sky-dark); }
+/* Test payments: amber, so it is never mistaken for a real payment page */
+.test-notice { border-color: #FCD34D; background: #FFFBEB; }
+.test-notice .icon { color: #B45309; }
 
 /* ---------- 3. Panels and tables ---------- */
 .panel {
@@ -172,6 +181,18 @@
 .data-table__ref a { color: var(--navy); font-weight: 500; }
 .data-table__ref a:hover { color: var(--sky-dark); text-decoration: underline; }
 .data-table__muted { color: var(--text-muted); }
+
+/* Marks test payments (no real money) */
+.test-label {
+    margin-left: 6px;
+    padding: 1px 6px;
+    border: 1px dashed #94A3B8;
+    border-radius: 4px;
+    color: var(--text-muted);
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
 
 .table-link {
     display: inline-flex;
@@ -355,6 +376,8 @@
 .profile-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: start; }
 .profile-layout .panel__title { margin-bottom: 20px; }
 .profile-layout .form-message { margin-bottom: 20px; }
+.account__main > .form-message { margin: 0; }
+.profile-forms { display: grid; gap: 24px; }
 .profile-form { max-width: 560px; }
 .profile-form__actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 28px; }
 
@@ -372,6 +395,105 @@
 }
 
 .profile-side__note .icon { flex-shrink: 0; width: 16px; height: 16px; margin-top: 2px; }
+
+/* ---------- 7b. Booking actions, itinerary, checkout and payment ---------- */
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--sky-dark);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.link-button:hover { text-decoration: underline; }
+
+.status-panel__actions { display: grid; gap: 12px; justify-items: center; margin-top: 18px; }
+.status-panel__actions form { display: contents; }
+.status-panel__cancel { color: var(--error); font-size: 0.9rem; }
+
+.panel__note { color: var(--text-muted); font-size: 0.9rem; }
+
+.plan-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plan-list__day { padding: 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.plan-list__date { margin: 0; color: var(--text-muted); font-size: 0.8rem; }
+.plan-list__title { margin: 2px 0 10px; font-size: 1rem; font-weight: 600; }
+.plan-list ul { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 0.9rem; }
+.plan-list__time { display: inline-block; min-width: 44px; color: var(--sky-dark); font-weight: 600; font-variant-numeric: tabular-nums; }
+.plan-list__moved { color: var(--text-muted); font-size: 0.75rem; font-style: italic; }
+
+/* 1 Choose date → 2 Review → 3 Pay */
+.steps { display: flex; flex-wrap: wrap; gap: 8px 28px; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+
+.steps li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+    counter-increment: step;
+}
+
+.steps li::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    font-size: 0.8rem;
+    font-weight: 700;
+}
+
+.steps .is-done::before { content: '✓'; border-color: var(--success); background: var(--success); color: var(--white); }
+.steps .is-current { color: var(--navy); font-weight: 600; }
+.steps .is-current::before { border-color: var(--navy); background: var(--navy); color: var(--white); }
+
+.checkout-plan { display: flex; gap: 8px; margin: 0 0 16px; color: var(--text-muted); font-size: 0.9rem; }
+.checkout-plan .icon { flex-shrink: 0; width: 18px; height: 18px; color: var(--sky-dark); }
+
+.price-panel__lines { display: grid; gap: 10px; margin: 16px 0 20px; }
+.price-panel__lines div { display: flex; justify-content: space-between; gap: 16px; }
+.price-panel__lines dt { color: var(--text-muted); }
+.price-panel__lines dd { margin: 0; font-weight: 500; text-align: right; }
+.price-panel__total { padding-top: 10px; border-top: 1px solid var(--border); }
+.price-panel__total dt,
+.price-panel__total dd { color: var(--navy); font-size: 1.15rem; font-weight: 700; }
+.price-panel__note { margin: 14px 0 0; color: var(--text-muted); font-size: 0.85rem; }
+.price-panel__note a { color: var(--sky-dark); font-weight: 600; }
+
+.pay-methods { display: grid; gap: 12px; margin: 16px 0 20px; padding: 0; border: 0; }
+
+.pay-method {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 2px 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: border-color var(--transition), background-color var(--transition);
+}
+
+.pay-method input { grid-row: span 2; width: 18px; height: 18px; accent-color: var(--navy); }
+.pay-method__name { color: var(--navy); font-weight: 600; }
+.pay-method__text { color: var(--text-muted); font-size: 0.85rem; }
+.pay-method:has(input:checked) { border-color: var(--navy); background: var(--sky-light); }
+.pay-method:focus-within { outline: 2px solid var(--sky); outline-offset: 2px; }
+
+.pay-fail { display: block; margin: 14px auto 0; color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
 
 /* ---------- 8. Responsive ---------- */
 @media (max-width: 1280px) {
@@ -403,7 +525,8 @@
         overflow: visible;
     }
 
-    .account-sidebar__back { order: 2; padding: 0; }
+    .account-sidebar__links { order: 2; display: flex; gap: 16px; }
+    .account-sidebar__back { padding: 0; }
     /* min-width: 0 lets the menu scroll sideways instead of widening the page */
     .account-nav { order: 3; width: 100%; min-width: 0; }
     .account-nav__heading,

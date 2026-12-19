@@ -15,8 +15,11 @@
  *   5. A day can have at most MAX_ACTIVITIES_PER_DAY activities.
  *   6. Every day keeps at least one activity.
  *
- * Needs packages.php (getPackageDetails) and session.php.
+ * Plans are saved in MySQL (see "Saved itineraries" and "A booking's own
+ * itinerary" at the end of this file).
  */
+require_once __DIR__ . '/packages.php';
+require_once __DIR__ . '/auth.php';
 
 const MAX_ACTIVITIES_PER_DAY = 5;
 
@@ -213,24 +216,34 @@ function readPlanFromForm($submitted): array
     return $plan;
 }
 
-/* ---------- Saving (session for now) ---------- */
-
-/*
- * PHASE 8: instead of the session, a saved plan is written to the
- * booking_activities table (booking_id, activity_id, day_number, sort_order)
- * inside a transaction, for the logged-in user's booking.
+/* ---------- Saved itineraries (before booking) ----------
+ *
+ * Logged in: stored in saved_itineraries + saved_itinerary_activities
+ *            (one saved plan per user and package).
+ * Visitor:   stored in the session as
+ *            $_SESSION['itineraries'][package id] = ['plan' => [...], 'saved_at' => timestamp]
+ *            and moved into the account when they log in or register.
+ * Every plan read back is checked with validatePlan() again before it is used.
  */
 
-/*
- * In the session each saved itinerary is stored as
- *   $_SESSION['itineraries'][package id] = ['plan' => [...], 'saved_at' => timestamp]
- */
-
-/** The plan saved earlier in this session, or null. */
+/** The plan saved for this package (account or session), or null. */
 function getSavedPlan(array $package): ?array
 {
-    startSecureSession();
-    $saved = $_SESSION['itineraries'][$package['id']]['plan'] ?? null;
+    $user = currentUser();
+    if ($user !== null) {
+        $rows = dbQuery(
+            'SELECT sia.activity_id, sia.day_number
+             FROM saved_itineraries s
+             JOIN saved_itinerary_activities sia ON sia.saved_id = s.saved_id
+             WHERE s.user_id = ? AND s.package_id = ?',
+            [$user['user_id'], $package['id']]
+        )->fetchAll();
+        $saved = $rows ? planFromRows($rows) : null;
+    } else {
+        startSecureSession();
+        $saved = $_SESSION['itineraries'][$package['id']]['plan'] ?? null;
+    }
+
     // Only use it if it still matches the package and follows the rules
     if (!is_array($saved) || validatePlan($package, $saved)) {
         return null;
@@ -240,35 +253,156 @@ function getSavedPlan(array $package): ?array
 
 function savePlan(array $package, array $plan): void
 {
-    startSecureSession();
-    $_SESSION['itineraries'][$package['id']] = ['plan' => $plan, 'saved_at' => time()];
+    $user = currentUser();
+    if ($user !== null) {
+        savePlanForUser($user['user_id'], $package, $plan);
+    } else {
+        startSecureSession();
+        $_SESSION['itineraries'][$package['id']] = ['plan' => $plan, 'saved_at' => time()];
+    }
 }
 
 /**
- * Every itinerary saved in this session, newest first, for the dashboard:
- * [['package' => ..., 'changes' => 2, 'saved_at' => timestamp], ...]
+ * Write a plan to the account. A transaction makes the steps all-or-nothing:
+ * if anything fails, the old saved plan stays exactly as it was.
  */
-function getSavedItineraries(): array
+function savePlanForUser(int $userId, array $package, array $plan): void
 {
-    startSecureSession();
-    $list = [];
-    foreach ($_SESSION['itineraries'] ?? [] as $packageId => $entry) {
-        $package = getPackageDetails((int) $packageId);
-        if ($package === null || getSavedPlan($package) === null) {
-            continue; // package removed, or the plan no longer fits it
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        // Create the saved itinerary, or (if one exists) refresh its date.
+        // LAST_INSERT_ID(saved_id) makes lastInsertId() return the existing id too.
+        dbQuery(
+            'INSERT INTO saved_itineraries (user_id, package_id) VALUES (?, ?)
+             ON DUPLICATE KEY UPDATE updated_at = NOW(), saved_id = LAST_INSERT_ID(saved_id)',
+            [$userId, $package['id']]
+        );
+        $savedId = (int) $pdo->lastInsertId();
+
+        dbQuery('DELETE FROM saved_itinerary_activities WHERE saved_id = ?', [$savedId]);
+        $insert = $pdo->prepare('INSERT INTO saved_itinerary_activities (saved_id, activity_id, day_number) VALUES (?, ?, ?)');
+        foreach ($plan as $activityId => $dayNumber) {
+            $insert->execute([$savedId, $activityId, $dayNumber]);
         }
-        $list[] = [
-            'package'  => $package,
-            'changes'  => countPlanChanges($package, $entry['plan']),
-            'saved_at' => (int) ($entry['saved_at'] ?? time()),
-        ];
+        $pdo->commit();
+    } catch (Throwable $error) {
+        $pdo->rollBack();
+        throw $error;
     }
-    usort($list, fn($a, $b) => $b['saved_at'] <=> $a['saved_at']);
-    return $list;
 }
 
 function deleteSavedPlan(array $package): void
 {
-    startSecureSession();
-    unset($_SESSION['itineraries'][$package['id']]);
+    $user = currentUser();
+    if ($user !== null) {
+        // saved_itinerary_activities rows are removed too (ON DELETE CASCADE)
+        dbQuery('DELETE FROM saved_itineraries WHERE user_id = ? AND package_id = ?', [$user['user_id'], $package['id']]);
+    } else {
+        startSecureSession();
+        unset($_SESSION['itineraries'][$package['id']]);
+    }
+}
+
+/**
+ * Every saved itinerary, newest first, for the dashboard:
+ * [['package' => ..., 'changes' => 2, 'saved_at' => timestamp], ...]
+ */
+function getSavedItineraries(): array
+{
+    $user = currentUser();
+    if ($user !== null) {
+        $rows = dbQuery(
+            'SELECT package_id, UNIX_TIMESTAMP(updated_at) AS saved_at FROM saved_itineraries
+             WHERE user_id = ? ORDER BY updated_at DESC, saved_id DESC',
+            [$user['user_id']]
+        )->fetchAll();
+        $entries = array_column($rows, 'saved_at', 'package_id');
+    } else {
+        startSecureSession();
+        $entries = array_map(fn($entry) => $entry['saved_at'] ?? time(), $_SESSION['itineraries'] ?? []);
+        arsort($entries);
+    }
+
+    $list = [];
+    foreach ($entries as $packageId => $savedAt) {
+        $package = getPackageDetails((int) $packageId);
+        $plan    = $package ? getSavedPlan($package) : null;
+        if ($plan === null) {
+            continue; // package removed, or the plan no longer fits it
+        }
+        $list[] = ['package' => $package, 'changes' => countPlanChanges($package, $plan), 'saved_at' => (int) $savedAt];
+    }
+    return $list;
+}
+
+/**
+ * After logging in: keep the plans made as a visitor by saving them to the
+ * account (unless the account already has its own plan for that package).
+ */
+function moveSessionItinerariesToAccount(int $userId): void
+{
+    foreach ($_SESSION['itineraries'] ?? [] as $packageId => $entry) {
+        $package = getPackageDetails((int) $packageId);
+        $plan    = $entry['plan'] ?? null;
+        if ($package === null || !is_array($plan) || validatePlan($package, $plan)) {
+            continue;
+        }
+        $exists = dbQuery('SELECT 1 FROM saved_itineraries WHERE user_id = ? AND package_id = ?', [$userId, $package['id']])->fetchColumn();
+        if (!$exists) {
+            savePlanForUser($userId, $package, $plan);
+        }
+    }
+    unset($_SESSION['itineraries']);
+}
+
+/* ---------- A booking's own itinerary (booking_activities) ---------- */
+
+/** The plan stored with a booking, or the original plan if none fits. */
+function getBookingPlan(array $package, int $bookingId): array
+{
+    $rows = dbQuery('SELECT activity_id, day_number FROM booking_activities WHERE booking_id = ?', [$bookingId])->fetchAll();
+    $plan = planFromRows($rows);
+    return ($plan && !validatePlan($package, $plan)) ? $plan : getOriginalPlan($package);
+}
+
+/**
+ * Store a plan with a booking: one row per activity, with its day and its
+ * position inside the day (sort_order, by start time).
+ * Call inside a transaction when it is part of a bigger change (createBooking).
+ */
+function writeBookingPlan(array $package, int $bookingId, array $plan): void
+{
+    dbQuery('DELETE FROM booking_activities WHERE booking_id = ?', [$bookingId]);
+    $insert = db()->prepare('INSERT INTO booking_activities (booking_id, activity_id, day_number, sort_order) VALUES (?, ?, ?, ?)');
+    foreach (buildPlanDays($package, $plan) as $day) {
+        foreach ($day['activities'] as $position => $activity) {
+            $insert->execute([$bookingId, $activity['id'], $day['day_number'], $position + 1]);
+        }
+    }
+}
+
+/** Replace a booking's plan in one transaction (customise page). */
+function saveBookingPlan(array $package, int $bookingId, array $plan): void
+{
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        writeBookingPlan($package, $bookingId, $plan);
+        $pdo->commit();
+    } catch (Throwable $error) {
+        $pdo->rollBack();
+        throw $error;
+    }
+}
+
+/** [activity id => day number] from database rows. */
+function planFromRows(array $rows): array
+{
+    $plan = [];
+    foreach ($rows as $row) {
+        $plan[(int) $row['activity_id']] = (int) $row['day_number'];
+    }
+    ksort($plan);
+    return $plan;
 }

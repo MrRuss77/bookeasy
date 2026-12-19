@@ -119,6 +119,19 @@ function checkEmail(value) {
     return '';
 }
 
+/** A new password must meet every rule (same rules as validation.php). */
+function checkNewPassword(value) {
+    if (value === '') return 'Please create a password.';
+    const checks = getPasswordChecks(value);
+    const missing = [];
+    if (!checks.length) missing.push('at least 8 characters');
+    if (!checks.upper) missing.push('an uppercase letter');
+    if (!checks.lower) missing.push('a lowercase letter');
+    if (!checks.number) missing.push('a number');
+    if (!checks.special) missing.push('a special character');
+    return missing.length ? 'Password needs ' + missing.join(', ') + '.' : '';
+}
+
 /**
  * Optional phone number, checked against the format of the selected country.
  * The <select> options carry data-pattern / data-rule (set by PHP from PHONE_FORMATS).

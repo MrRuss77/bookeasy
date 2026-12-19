@@ -8,21 +8,31 @@
  * (or moved with the "Day" menu on each card, which also works without
  * JavaScript and with the keyboard). Fixed activities show a lock.
  *
+ * Two ways to open it:
+ *   ?id=1                  – plan a package before booking. Saved to the account
+ *                            (saved_itineraries) or, for visitors, the session.
+ *   ?booking=BE-2026-00001 – change the itinerary of one of your upcoming
+ *                            bookings. Saved in booking_activities.
+ *
  * Saving: the form is POSTed back to this page, backend/handlers/itinerary.php
- * checks the CSRF token and every rule again (backend/includes/itinerary.php),
- * then stores the plan in the session. Phase 8 stores it with the booking.
+ * checks the CSRF token and every rule again (backend/includes/itinerary.php).
  */
 require_once __DIR__ . '/../../backend/config/config.php';
 require_once __DIR__ . '/../includes/functions.php';
-require_once __DIR__ . '/../../backend/includes/packages.php';
-require_once __DIR__ . '/../../backend/includes/session.php';
+require_once __DIR__ . '/../../backend/includes/account.php';
 require_once __DIR__ . '/../../backend/includes/itinerary.php';
 require_once __DIR__ . '/../../backend/handlers/itinerary.php';
 
-startSecureSession();
-
-$packageId = readPackageId($_GET['id'] ?? null);
-$package   = $packageId !== null ? getPackageDetails($packageId) : null;
+$booking = null;
+if (isset($_GET['booking'])) {
+    requireLogin();
+    // Only the user's own, upcoming (not cancelled or finished) bookings
+    $booking = getUserBooking($_GET['booking']);
+    $package = ($booking && $booking['is_upcoming']) ? getPackageDetails($booking['package_id']) : null;
+} else {
+    $packageId = readPackageId($_GET['id'] ?? null);
+    $package   = $packageId !== null ? getPackageDetails($packageId) : null;
+}
 
 if ($package === null) {
     http_response_code(404);
@@ -31,26 +41,35 @@ if ($package === null) {
     $pageTitle = 'Customise ' . $package['title'] . ' – Book Easy';
     $canCustomise = isCustomisable($package);
 
-    // Trip details carried from the details page (checked, but not required)
-    $trip = readBookingSelection($_GET, $package, false);
-    // Only show travellers if a valid number was really passed in the URL
-    $hasTravellers = isset($_GET['travellers']) && empty($trip['errors']['travellers']);
-    $tripQuery = array_filter([
-        'id'          => $package['id'],
-        'travel_date' => $trip['travel_date'],
-        'travellers'  => $hasTravellers ? $trip['travellers'] : null,
-    ]);
-    $selfUrl    = url('pages/customise-itinerary.php?' . http_build_query($tripQuery));
-    $detailsUrl = url('pages/package-details.php?' . http_build_query($tripQuery));
+    if ($booking) {
+        // The booking already knows the date and the travellers
+        $trip = ['travel_date' => $booking['travel_date'], 'travellers' => $booking['num_travellers'], 'errors' => []];
+        $hasTravellers = true;
+        $bookingUrl = url('pages/booking.php?ref=' . urlencode($booking['booking_ref']));
+        $selfUrl    = url('pages/customise-itinerary.php?booking=' . urlencode($booking['booking_ref']));
+        $detailsUrl = $bookingUrl;   // "Cancel" goes back to the booking
+    } else {
+        // Trip details carried from the details page (checked, but not required)
+        $trip = readBookingSelection($_GET, $package, false);
+        // Only show travellers if a valid number was really passed in the URL
+        $hasTravellers = isset($_GET['travellers']) && empty($trip['errors']['travellers']);
+        $tripQuery = array_filter([
+            'id'          => $package['id'],
+            'travel_date' => $trip['travel_date'],
+            'travellers'  => $hasTravellers ? $trip['travellers'] : null,
+        ]);
+        $selfUrl    = url('pages/customise-itinerary.php?' . http_build_query($tripQuery));
+        $detailsUrl = url('pages/package-details.php?' . http_build_query($tripQuery));
+    }
 
     $originalPlan = getOriginalPlan($package);
-    $savedPlan    = getSavedPlan($package);
+    $savedPlan    = $booking ? getBookingPlan($package, $booking['booking_id']) : getSavedPlan($package);
     $formErrors   = [];
     $submittedPlan = null;
 
     if ($canCustomise && $_SERVER['REQUEST_METHOD'] === 'POST') {
         // Only returns if the plan could not be saved (otherwise it redirects)
-        $result = handleItineraryForm($package, $_POST, $selfUrl);
+        $result = handleItineraryForm($package, $_POST, $selfUrl, $booking);
         $formErrors    = $result['errors'];
         $submittedPlan = $result['plan'];
     }
@@ -119,8 +138,13 @@ require __DIR__ . '/../includes/header.php';
         <div class="container">
             <div class="empty-state">
                 <span class="icon-box"><?= icon('search') ?></span>
-                <h1 class="empty-state__title">Package not found</h1>
-                <p>This tour package does not exist or is no longer available.</p>
+                <?php if ($booking !== null || isset($_GET['booking'])): ?>
+                    <h1 class="empty-state__title">This itinerary cannot be changed</h1>
+                    <p>We could not find an upcoming booking with this reference in your account.</p>
+                <?php else: ?>
+                    <h1 class="empty-state__title">Package not found</h1>
+                    <p>This tour package does not exist or is no longer available.</p>
+                <?php endif; ?>
                 <a class="btn btn--primary" href="<?= e(url('pages/packages.php')) ?>">Browse all packages</a>
             </div>
         </div>
@@ -148,9 +172,14 @@ require __DIR__ . '/../includes/header.php';
             <div class="container">
                 <nav class="breadcrumb" aria-label="Breadcrumb">
                     <ol>
-                        <li><a href="<?= e(url('index.php')) ?>">Home</a></li>
-                        <li><a href="<?= e(url('pages/packages.php')) ?>">Tour Packages</a></li>
-                        <li><a href="<?= e($detailsUrl) ?>"><?= e($package['title']) ?></a></li>
+                        <?php if ($booking): ?>
+                            <li><a href="<?= e(url('pages/bookings.php')) ?>">My Bookings</a></li>
+                            <li><a href="<?= e($bookingUrl) ?>"><?= e($booking['booking_ref']) ?></a></li>
+                        <?php else: ?>
+                            <li><a href="<?= e(url('index.php')) ?>">Home</a></li>
+                            <li><a href="<?= e(url('pages/packages.php')) ?>">Tour Packages</a></li>
+                            <li><a href="<?= e($detailsUrl) ?>"><?= e($package['title']) ?></a></li>
+                        <?php endif; ?>
                         <li aria-current="page">Customise Itinerary</li>
                     </ol>
                 </nav>
@@ -292,7 +321,13 @@ require __DIR__ . '/../includes/header.php';
                     <li><strong><?= $fixedCount ?></strong> fixed</li>
                     <li><strong id="change-count"><?= $changeCount ?></strong> <span id="change-label"><?= $changeCount === 1 ? 'change' : 'changes' ?></span> from the original</li>
                 </ul>
-                <p class="customise-summary__note">Your changes apply only to your trip. The original package stays the same.</p>
+                <p class="customise-summary__note">
+                    <?php if ($booking): ?>
+                        Changes apply to booking <?= e($booking['booking_ref']) ?> only.
+                    <?php else: ?>
+                        Your changes apply only to your trip. The original package stays the same.
+                    <?php endif; ?>
+                </p>
             </div>
         </div>
     </form>

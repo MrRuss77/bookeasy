@@ -6,9 +6,9 @@
  * Shows one package: photos, key facts, overview, day-by-day itinerary,
  * what is included, and a booking card (travel date, travellers, total price).
  *
- * The booking card is a GET form back to this page. PHP checks the values
- * (packages.php → readBookingSelection). Real booking and payment are built in
- * Phase 8, so a valid form only shows a summary and says nothing was booked.
+ * The booking card is a GET form to checkout.php, which checks the values
+ * again (packages.php → readBookingSelection). If something is wrong, checkout
+ * sends the user back here with book=1 and this page shows the errors.
  */
 
 // Load settings and the backend FIRST: if the package does not exist we must
@@ -32,7 +32,6 @@ if ($package === null) {
     $booking  = readBookingSelection($_GET, $package, $isBookingSubmitted);
     // null when the number of travellers is not valid yet
     $subtotal = $booking['travellers'] !== null ? $package['price'] * $booking['travellers'] : null;
-    $bookingIsValid = $isBookingSubmitted && !$booking['errors'];
 
     // "Customise Itinerary" (Phase 6), keeping the chosen date and travellers
     $canCustomise = isCustomisable($package);
@@ -236,12 +235,13 @@ require __DIR__ . '/../includes/header.php';
                     <strong><?= e(formatPrice($package['price'])) ?></strong> <span>/ person</span>
                 </p>
 
-                <form id="booking-form" action="<?= e(url('pages/package-details.php')) ?>#booking-message"
+                <!-- "Book Now" opens checkout (login first if needed). Checkout checks the
+                     values again and sends the user back here with book=1 if anything is wrong. -->
+                <form id="booking-form" action="<?= e(url('pages/checkout.php')) ?>"
                       method="get" novalidate
                       data-price="<?= (int) $package['price'] ?>"
                       data-max-people="<?= (int) $package['max_people'] ?>">
                     <input type="hidden" name="id" value="<?= (int) $package['id'] ?>">
-                    <input type="hidden" name="book" value="1">
 
                     <div class="form-group">
                         <label class="form-label" for="travel-date">Travel date</label>
@@ -293,15 +293,7 @@ require __DIR__ . '/../includes/header.php';
                         <p class="booking-card__fixed"><?= icon('lock') ?>This itinerary is set by the tour operator.</p>
                     <?php endif; ?>
 
-                    <?php if ($bookingIsValid): ?>
-                        <!-- Honest message: nothing is saved until Phase 8 -->
-                        <div class="form-message form-message--success" id="booking-message" role="status">
-                            Your choices are valid: <?= e(date('D, j M Y', strtotime($booking['travel_date']))) ?>,
-                            <?= (int) $booking['travellers'] ?> <?= $booking['travellers'] === 1 ? 'traveller' : 'travellers' ?>,
-                            total <?= e(formatPrice($subtotal)) ?>.
-                            Online booking and payment will be connected in a later phase, so nothing has been booked yet.
-                        </div>
-                    <?php elseif ($booking['errors']): ?>
+                    <?php if ($booking['errors']): ?>
                         <div class="form-message form-message--error" id="booking-message" role="alert">
                             Please fix the highlighted fields.
                         </div>

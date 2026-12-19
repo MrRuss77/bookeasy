@@ -32,26 +32,15 @@ document.addEventListener('DOMContentLoaded', () => {
     ]);
 
     form.addEventListener('submit', (event) => {
-        // Always stopped for now: the PHP login code is not written yet (backend phase).
-        event.preventDefault();
-
         if (!validateAll()) {
+            event.preventDefault(); // stay here and show what to fix
             showFormMessage(formMessage, 'error', 'Please fix the highlighted fields.');
             form.querySelector('.is-invalid').focus();
             return;
         }
-
-        showFormMessage(
-            formMessage,
-            'success',
-            'Details look valid. Logging in will be connected to the database in the backend phase.'
-        );
-
-        // BACKEND PHASE: remove event.preventDefault() (for valid forms)
-        // so the browser posts the form to login.php.
-    });
-
-    form.addEventListener('input', () => {
-        if (formMessage.classList.contains('form-message--success')) hideFormMessage(formMessage);
+        // Valid: the browser posts the form to login.php, where PHP checks the
+        // password against the database. Disable the button so a double click
+        // does not send it twice.
+        form.querySelector('[type="submit"]').disabled = true;
     });
 });

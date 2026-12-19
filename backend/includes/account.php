@@ -1,26 +1,21 @@
 <?php
 /**
- * Book Easy – the user's account: profile, bookings and payments (BACKEND)
+ * Book Easy – the logged-in user's account: profile, bookings and payments (BACKEND)
  *
- * PREVIEW MODE (until Phase 8): there is no login yet, so the account, bookings
- * and payments come from backend/data/sample-account.php and every account page
- * says so. Profile edits are checked here and kept in the session.
- *
- * PHASE 8: getCurrentUser() reads the logged-in user (user_id in the session)
- * from the users table, and the booking/payment functions use prepared
- * statements with "WHERE user_id = ?", so users only ever see their own data.
- *
- * Needs packages.php and session.php.
+ * Every query includes "WHERE user_id = ?" with the id from the session, so a
+ * user can only ever see or change THEIR OWN bookings and payments, even if they
+ * type someone else's booking reference into the address bar.
  */
-
-const ACCOUNT_IS_PREVIEW = true;
+require_once __DIR__ . '/packages.php';
+require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/validation.php';
 
 // Booking statuses (same values as the bookings.status ENUM)
 const BOOKING_STATUSES = [
-    'pending'   => ['label' => 'Pending',   'text' => 'Waiting for payment. Your place is not confirmed yet.'],
+    'pending'   => ['label' => 'Pending',   'text' => 'Waiting for payment. Your place is confirmed once you pay.'],
     'confirmed' => ['label' => 'Confirmed', 'text' => 'Paid and confirmed. You are all set for your trip.'],
     'completed' => ['label' => 'Completed', 'text' => 'This trip has finished. We hope you enjoyed it!'],
-    'cancelled' => ['label' => 'Cancelled', 'text' => 'This booking was cancelled. Any payment has been refunded.'],
+    'cancelled' => ['label' => 'Cancelled', 'text' => 'This booking was cancelled.'],
 ];
 
 // Payment statuses (same values as the payments.status ENUM)
@@ -31,8 +26,8 @@ const PAYMENT_STATUSES = [
     'refunded' => 'Refunded',
 ];
 
+// Payment methods customers can choose
 const PAYMENT_METHODS = [
-    'card'   => 'Card',
     'khalti' => 'Khalti',
     'esewa'  => 'eSewa',
 ];
@@ -48,22 +43,10 @@ const BOOKING_FILTERS = [
 
 /* ---------- Reading the account ---------- */
 
-function getSampleAccount(): array
-{
-    static $account = null;
-    if ($account === null) {
-        $account = require __DIR__ . '/../data/sample-account.php';
-    }
-    return $account;
-}
-
-/** The current user, including any profile changes saved in this session. */
+/** The logged-in user (pages call requireLogin() first). */
 function getCurrentUser(): array
 {
-    startSecureSession();
-    $user = getSampleAccount()['user'];
-    $edits = $_SESSION['profile'] ?? [];
-    return array_merge($user, array_intersect_key($edits, array_flip(['full_name', 'email', 'country_code', 'phone'])));
+    return currentUser() ?? [];
 }
 
 /** "RK" for "Russ Karki" (for the round avatar). */
@@ -81,30 +64,62 @@ function formatPhone(array $user): string
     return $user['phone'] !== '' ? $user['country_code'] . ' ' . $user['phone'] : '';
 }
 
+/*
+ * The package details are read in the same query (JOIN), WITHOUT checking that
+ * the package is still active: a booking must stay visible even if the tour is
+ * later withdrawn.
+ */
+const BOOKING_SELECT = "
+    SELECT b.booking_id, b.booking_ref, b.package_id, b.travel_date, b.num_travellers,
+           b.total_price, b.status, b.created_at,
+           p.title, p.destination, p.image, p.duration_days, p.status AS package_status
+    FROM bookings b
+    JOIN tour_packages p ON p.package_id = b.package_id";
+
 /**
- * The user's bookings, newest travel date first, each with its package and:
+ * Add the values the pages need to a booking row:
+ *   'package'     – title, destination, image, duration_days
  *   'is_upcoming' – pending/confirmed and the trip has not started yet
  *   'days_until'  – days from today to the travel date (negative = in the past)
  *   'end_date'    – last day of the trip
  */
-function getUserBookings(): array
+function bookingFromRow(array $row): array
 {
     $today = new DateTime('today');
-    $bookings = [];
-    foreach (getSampleAccount()['bookings'] as $booking) {
-        $package = getPackageById($booking['package_id']);
-        if ($package === null) {
-            continue;
-        }
-        $start = new DateTime($booking['travel_date']);
-        $booking['package']     = $package;
-        $booking['days_until']  = (int) $today->diff($start)->format('%r%a');
-        $booking['end_date']    = (clone $start)->modify('+' . ($package['duration_days'] - 1) . ' days')->format('Y-m-d');
-        $booking['is_upcoming'] = in_array($booking['status'], ['pending', 'confirmed'], true) && $booking['days_until'] >= 0;
-        $bookings[] = $booking;
+    $start = new DateTime($row['travel_date']);
+
+    $booking = [
+        'booking_id'     => (int) $row['booking_id'],
+        'booking_ref'    => $row['booking_ref'],
+        'package_id'     => (int) $row['package_id'],
+        'travel_date'    => $row['travel_date'],
+        'num_travellers' => (int) $row['num_travellers'],
+        'total_price'    => (float) $row['total_price'],
+        'status'         => $row['status'],
+        'created_at'     => $row['created_at'],
+        'package'        => [
+            'title'         => $row['title'],
+            'destination'   => $row['destination'],
+            'image'         => $row['image'],
+            'duration_days' => (int) $row['duration_days'],
+            'is_active'     => $row['package_status'] === 'active',
+        ],
+    ];
+    $booking['days_until']  = (int) $today->diff($start)->format('%r%a');
+    $booking['end_date']    = (clone $start)->modify('+' . ($booking['package']['duration_days'] - 1) . ' days')->format('Y-m-d');
+    $booking['is_upcoming'] = in_array($booking['status'], ['pending', 'confirmed'], true) && $booking['days_until'] >= 0;
+    return $booking;
+}
+
+/** The user's bookings, latest travel date first. */
+function getUserBookings(): array
+{
+    $user = currentUser();
+    if ($user === null) {
+        return [];
     }
-    usort($bookings, fn($a, $b) => strcmp($b['travel_date'], $a['travel_date']));
-    return $bookings;
+    $rows = dbQuery(BOOKING_SELECT . ' WHERE b.user_id = ? ORDER BY b.travel_date DESC, b.booking_id DESC', [$user['user_id']])->fetchAll();
+    return array_map('bookingFromRow', $rows);
 }
 
 /** Upcoming trips, soonest first. */
@@ -128,30 +143,37 @@ function filterBookings(array $bookings, string $filter): array
 
 /**
  * One of the user's bookings by its reference, or null.
- * The format is checked first, so odd input never reaches the database later.
+ * The format is checked first, and the query also needs the user's id,
+ * so another customer's reference simply finds nothing.
  */
 function getUserBooking($reference): ?array
 {
-    if (!is_string($reference) || !preg_match('/^BE-\d{4}-\d{5}$/', $reference)) {
+    $user = currentUser();
+    if ($user === null || !is_string($reference) || !preg_match('/^BE-\d{4}-\d{5}$/', $reference)) {
         return null;
     }
-    foreach (getUserBookings() as $booking) {
-        if ($booking['booking_ref'] === $reference) {
-            return $booking;
-        }
-    }
-    return null;
+    $row = dbQuery(BOOKING_SELECT . ' WHERE b.booking_ref = ? AND b.user_id = ?', [$reference, $user['user_id']])->fetch();
+    return $row ? bookingFromRow($row) : null;
 }
 
 /** Payments, newest first; optionally only those for one booking. */
 function getUserPayments(?string $bookingRef = null): array
 {
-    $payments = getSampleAccount()['payments'];
-    if ($bookingRef !== null) {
-        $payments = array_filter($payments, fn($payment) => $payment['booking_ref'] === $bookingRef);
+    $user = currentUser();
+    if ($user === null) {
+        return [];
     }
-    usort($payments, fn($a, $b) => strcmp($b['created_at'], $a['created_at']));
-    return array_values($payments);
+    $sql = 'SELECT b.booking_ref, pay.amount, pay.method, pay.transaction_id, pay.status, pay.is_test,
+                   pay.created_at, pay.paid_at
+            FROM payments pay
+            JOIN bookings b ON b.booking_id = pay.booking_id
+            WHERE b.user_id = ?';
+    $values = [$user['user_id']];
+    if ($bookingRef !== null) {
+        $sql .= ' AND b.booking_ref = ?';
+        $values[] = $bookingRef;
+    }
+    return dbQuery($sql . ' ORDER BY pay.created_at DESC, pay.payment_id DESC', $values)->fetchAll();
 }
 
 /** "2 hours ago", "3 days ago" … for the saved itineraries list. */
@@ -171,59 +193,23 @@ function timeAgo(int $timestamp): string
 /* ---------- Profile form ---------- */
 
 /**
- * Check the profile form. The same rules as the register form (validation.js),
- * now also on the server. Returns ['values' => [...], 'errors' => [field => message]].
+ * Check the profile form (same rules as the register form).
+ * Returns ['values' => [...], 'errors' => [field => message]].
  */
-function validateProfile(array $input): array
+function validateProfile(array $input, int $userId): array
 {
-    $errors = [];
-    $text = fn($key) => is_string($input[$key] ?? null) ? trim($input[$key]) : '';
-
-    // Full name: letters in any language (\p{L}) and accent/vowel marks (\p{M})
-    $fullName = preg_replace('/\s+/u', ' ', $text('full_name'));
-    if ($fullName === '') {
-        $errors['full_name'] = 'Please enter your full name.';
-    } elseif (mb_strlen($fullName) < 2) {
-        $errors['full_name'] = 'Name must be at least 2 characters.';
-    } elseif (mb_strlen($fullName) > 100) {
-        $errors['full_name'] = 'Name can be at most 100 characters.';
-    } elseif (!preg_match("/^\\p{L}[\\p{L}\\p{M} .'-]*$/u", $fullName)) {
-        $errors['full_name'] = 'Use letters, spaces, hyphens (-) or apostrophes (\') only.';
+    $result = validateAccountDetails($input);
+    if (!isset($result['errors']['email']) && emailIsTaken($result['values']['email'], $userId)) {
+        $result['errors']['email'] = 'Another account already uses this email.';
     }
-
-    // Email: PHP's built-in check, plus the column length
-    $email = mb_strtolower($text('email'));
-    if ($email === '') {
-        $errors['email'] = 'Please enter your email address.';
-    } elseif (mb_strlen($email) > 150 || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-        $errors['email'] = 'Enter a valid email, e.g. name@example.com.';
-    }
-
-    // Phone: optional; must match the chosen country's format (config.php)
-    $countryCode = $text('country_code');
-    if (!isset(PHONE_FORMATS[$countryCode])) {
-        $errors['phone'] = 'Choose a country code from the list.';
-        $countryCode = array_key_first(PHONE_FORMATS);
-    }
-    $phone = preg_replace('/[\s-]/', '', $text('phone'));
-    if ($phone !== '' && !isset($errors['phone'])) {
-        $format = PHONE_FORMATS[$countryCode];
-        if (!ctype_digit($phone)) {
-            $errors['phone'] = 'Phone number can contain digits only.';
-        } elseif (!preg_match('/' . $format['pattern'] . '/', $phone)) {
-            $errors['phone'] = "For $countryCode: {$format['rule']}.";
-        }
-    }
-
-    return [
-        'values' => ['full_name' => $fullName, 'email' => $email, 'country_code' => $countryCode, 'phone' => $phone],
-        'errors' => $errors,
-    ];
+    return $result;
 }
 
-/** PHASE 8: UPDATE users SET full_name = ?, email = ?, phone = ? WHERE user_id = ? */
-function saveProfile(array $values): void
+function saveProfile(int $userId, array $values): void
 {
-    startSecureSession();
-    $_SESSION['profile'] = $values;
+    $hasPhone = $values['phone'] !== '';
+    dbQuery(
+        'UPDATE users SET full_name = ?, email = ?, country_code = ?, phone = ? WHERE user_id = ?',
+        [$values['full_name'], $values['email'], $hasPhone ? $values['country_code'] : null, $hasPhone ? $values['phone'] : null, $userId]
+    );
 }

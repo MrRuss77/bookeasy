@@ -4,19 +4,13 @@
  * URL: http://localhost/bookeasy/frontend/pages/dashboard.php
  *
  * Profile summary, numbers, next trip, upcoming trips, recent bookings,
- * payment history and saved itineraries.
- * PREVIEW: bookings and payments are sample data until Phase 8 (see account.php).
+ * payment history and saved itineraries – all for the logged-in user only.
  */
 require_once __DIR__ . '/../../backend/config/config.php';
 require_once __DIR__ . '/../includes/functions.php';
-require_once __DIR__ . '/../../backend/includes/packages.php';
-require_once __DIR__ . '/../../backend/includes/session.php';
-require_once __DIR__ . '/../../backend/includes/itinerary.php';
 require_once __DIR__ . '/../../backend/includes/account.php';
 
-startSecureSession();
-
-$user        = getCurrentUser();
+$user        = requireLogin();   // visitors are sent to the login page
 $bookings    = getUserBookings();
 $upcoming    = getUpcomingBookings();
 $nextTrip    = $upcoming[0] ?? null;
@@ -24,14 +18,9 @@ $payments    = getUserPayments();
 $itineraries = getSavedItineraries();
 $firstName   = explode(' ', $user['full_name'])[0];
 
-/** Link to a package page with the booking's date and travellers filled in. */
-$tripLink = function (string $page, array $booking): string {
-    return url('pages/' . $page . '?' . http_build_query([
-        'id'          => $booking['package_id'],
-        'travel_date' => $booking['travel_date'],
-        'travellers'  => $booking['num_travellers'],
-    ]));
-};
+/** Links for one booking: its page, and its own customisable itinerary. */
+$bookingLink   = fn(array $booking) => url('pages/booking.php?ref=' . urlencode($booking['booking_ref']));
+$customiseLink = fn(array $booking) => url('pages/customise-itinerary.php?booking=' . urlencode($booking['booking_ref']));
 
 $pageTitle      = 'My Dashboard – Book Easy';
 $pageCss        = 'account';
@@ -103,7 +92,7 @@ require __DIR__ . '/../includes/account-layout-start.php';
                         Ref <?= e($nextTrip['booking_ref']) ?>
                     </p>
                 </div>
-                <a class="btn btn--white" href="<?= e(url('pages/booking.php?ref=' . urlencode($nextTrip['booking_ref']))) ?>">View Booking</a>
+                <a class="btn btn--white" href="<?= e($bookingLink($nextTrip)) ?>">View Booking</a>
             </section>
         <?php else: ?>
             <section class="panel empty-panel">
@@ -134,9 +123,12 @@ require __DIR__ . '/../includes/account-layout-start.php';
                             <span><?= icon('users') ?><?= (int) $trip['num_travellers'] ?> <?= $trip['num_travellers'] === 1 ? 'traveller' : 'travellers' ?></span>
                         </p>
                         <p class="trip-card__links">
-                            <a href="<?= e($tripLink('package-details.php', $trip)) ?>#itinerary">View Itinerary</a>
+                            <a href="<?= e($bookingLink($trip)) ?>#itinerary">View Itinerary</a>
                             <?php if ($tripPackage && isCustomisable($tripPackage)): ?>
-                                <a href="<?= e($tripLink('customise-itinerary.php', $trip)) ?>">Customise</a>
+                                <a href="<?= e($customiseLink($trip)) ?>">Customise</a>
+                            <?php endif; ?>
+                            <?php if ($trip['status'] === 'pending'): ?>
+                                <a href="<?= e(url('pages/payment.php?ref=' . urlencode($trip['booking_ref']))) ?>">Pay now</a>
                             <?php endif; ?>
                         </p>
                     </div>

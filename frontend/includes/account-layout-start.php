@@ -6,8 +6,10 @@
  *
  * Set before including:
  *   $accountPage – which menu item to highlight: 'dashboard', 'bookings' or 'profile'
+ * It also shows any one-time message ("Booking created" ...) from setFlash().
  */
-$accountPage = $accountPage ?? '';
+$accountPage  = $accountPage ?? '';
+$accountFlash = takeFlash();
 
 $accountLinks = [
     'dashboard'   => ['label' => 'Dashboard',         'icon' => 'grid',        'href' => url('pages/dashboard.php')],
@@ -45,19 +47,16 @@ $accountLinks = [
             <a class="btn btn--sky btn--sm" href="<?= e(url('index.php#contact')) ?>">Contact Support</a>
         </div>
 
-        <a class="account-sidebar__back" href="<?= e(url('index.php')) ?>"><?= icon('arrow-left') ?>Back to website</a>
+        <div class="account-sidebar__links">
+            <a class="account-sidebar__back" href="<?= e(url('index.php')) ?>"><?= icon('arrow-left') ?>Back to website</a>
+            <form action="<?= e(url('pages/logout.php')) ?>" method="post">
+                <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                <button class="account-sidebar__back account-sidebar__logout" type="submit"><?= icon('logout') ?>Log out</button>
+            </form>
+        </div>
     </aside>
 
     <main class="account__main" id="main">
-        <?php if (ACCOUNT_IS_PREVIEW): ?>
-            <!-- Honest notice until login and bookings are connected (Phase 8) -->
-            <div class="preview-notice" role="note">
-                <?= icon('info') ?>
-                <p>
-                    <strong>Preview with sample data.</strong>
-                    Login is not connected yet, so the account details, bookings and payments shown here are examples
-                    to review the layout; nothing was booked or paid. Saved itineraries and profile changes are real
-                    and kept for this browser session.
-                </p>
-            </div>
+        <?php if ($accountFlash): ?>
+            <div class="form-message form-message--<?= e($accountFlash['type']) ?>" role="status"><?= e($accountFlash['message']) ?></div>
         <?php endif; ?>

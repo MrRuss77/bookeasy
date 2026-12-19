@@ -41,20 +41,7 @@ document.addEventListener('DOMContentLoaded', () => {
         { input: fullName, check: checkFullName },
         { input: email, check: checkEmail },
         { input: phone, check: (value) => checkPhone(value, countryCode) },
-        {
-            input: password,
-            check: (value) => {
-                if (value === '') return 'Please create a password.';
-                const checks = getPasswordChecks(value);
-                const missing = [];
-                if (!checks.length) missing.push('at least 8 characters');
-                if (!checks.upper) missing.push('an uppercase letter');
-                if (!checks.lower) missing.push('a lowercase letter');
-                if (!checks.number) missing.push('a number');
-                if (!checks.special) missing.push('a special character');
-                return missing.length ? 'Password needs ' + missing.join(', ') + '.' : '';
-            },
-        },
+        { input: password, check: checkNewPassword },
         {
             input: confirmPassword,
             check: (value) => {
@@ -80,31 +67,20 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     form.addEventListener('submit', (event) => {
-        // For now we ALWAYS stop the real submit: the PHP code that saves the
-        // account is not written yet (backend phase). We do not pretend it saved.
-        event.preventDefault();
-
         if (!validateAll()) {
+            event.preventDefault(); // stay here and show what to fix
             showFormMessage(formMessage, 'error', 'Please fix the highlighted fields.');
             form.querySelector('.is-invalid').focus(); // take the user to the first problem
             return;
         }
-
-        showFormMessage(
-            formMessage,
-            'success',
-            'All details are valid. Account creation will be connected to the database in the backend phase.'
-        );
-        formMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-        // BACKEND PHASE: delete event.preventDefault() above (for valid forms)
-        // so the browser posts the form to register.php, which saves the user.
+        // Valid: the browser posts the form to register.php, where PHP checks
+        // everything again and creates the account. No double submits.
+        form.querySelector('[type="submit"]').disabled = true;
     });
 
+    // Once every highlighted field is fixed, remove the "Please fix…" message
     form.addEventListener('input', () => {
-        if (!formMessage.hidden && formMessage.classList.contains('form-message--success')) {
-            hideFormMessage(formMessage);
-        }
+        if (!form.querySelector('.is-invalid')) hideFormMessage(formMessage);
     });
 
     updatePhoneFormat();

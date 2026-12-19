@@ -34,12 +34,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         showFormMessage(
             formMessage,
-            'success',
-            'Email looks valid. Sending reset links will be connected in the backend phase.'
+            'info',
+            'Password reset by email is not available yet: it needs an email server, which this local site does not have. Please contact us and we will help you.'
         );
 
-        // BACKEND PHASE: remove event.preventDefault() (for valid forms) so the
-        // form is posted to forgot-password.php. PHP will then always reply:
+        // LATER (needs an email server): remove event.preventDefault() for valid
+        // forms so PHP can email a one-time reset link. PHP will always reply
         // "If an account exists for this email, we've sent a reset link."
     });
 

@@ -30,7 +30,10 @@ $showTransaction = $showTransaction ?? true;
                         </td>
                     <?php endif; ?>
                     <td><?= e(formatPrice($payment['amount'])) ?></td>
-                    <td><?= e(PAYMENT_METHODS[$payment['method']] ?? $payment['method']) ?></td>
+                    <td>
+                        <?= e(PAYMENT_METHODS[$payment['method']] ?? $payment['method']) ?>
+                        <?php if (!empty($payment['is_test'])): ?><span class="test-label" title="Test payment: no money was taken">Test</span><?php endif; ?>
+                    </td>
                     <?php if ($showTransaction): ?>
                         <td class="data-table__muted"><?= $payment['transaction_id'] !== null ? e($payment['transaction_id']) : '–' ?></td>
                     <?php endif; ?>

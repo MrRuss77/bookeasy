@@ -3,7 +3,7 @@
  * Book Easy – sessions and CSRF protection (BACKEND)
  *
  * A session lets the server remember things between page loads for one browser
- * (now: a saved itinerary; Phase 8: who is logged in).
+ * (who is logged in, a visitor's saved itinerary, one-time messages).
  *
  * CSRF ("cross-site request forgery"): another website could secretly send a form
  * to our site using the visitor's session. Every form that changes data therefore

@@ -12,6 +12,17 @@
 // Settings live in the backend folder: frontend/includes -> ../../backend/config
 require_once __DIR__ . '/../../backend/config/config.php';
 require_once __DIR__ . '/functions.php';
+require_once __DIR__ . '/../../backend/includes/auth.php';
+
+// Security headers (sent before any HTML):
+//   nosniff        – the browser must not guess file types (stops some script tricks)
+//   frame DENY     – other sites cannot show our pages in a hidden frame ("clickjacking")
+//   referrer       – other sites only see our domain, not full addresses with booking refs
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: DENY');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+
+$loggedInUser = currentUser();
 
 $pageTitle  = $pageTitle  ?? SITE_NAME;
 $activePage = $activePage ?? '';
@@ -75,10 +86,18 @@ $navLinks = [
                     <?php endforeach; ?>
                 </ul>
 
-                <!-- Logged-out buttons. In Phase 2 we will show "My Dashboard" here when the user is logged in. -->
                 <div class="nav-actions">
-                    <a class="btn btn--outline btn--sm" href="<?= e(url('pages/login.php')) ?>">Login</a>
-                    <a class="btn btn--primary btn--sm" href="<?= e(url('pages/register.php')) ?>">Register</a>
+                    <?php if ($loggedInUser): ?>
+                        <a class="btn btn--primary btn--sm" href="<?= e(url('pages/dashboard.php')) ?>">My Dashboard</a>
+                        <!-- Logging out changes data, so it is a POST form with a CSRF token, not a link -->
+                        <form action="<?= e(url('pages/logout.php')) ?>" method="post">
+                            <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
+                            <button class="btn btn--outline btn--sm" type="submit">Log out</button>
+                        </form>
+                    <?php else: ?>
+                        <a class="btn btn--outline btn--sm" href="<?= e(url('pages/login.php')) ?>">Login</a>
+                        <a class="btn btn--primary btn--sm" href="<?= e(url('pages/register.php')) ?>">Register</a>
+                    <?php endif; ?>
                 </div>
             </div>
         </nav>

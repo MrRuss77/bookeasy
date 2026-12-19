@@ -165,6 +165,7 @@
 }
 
 .auth__form .auth__row .checkbox { margin: 0; }
+.auth__row--end { justify-content: flex-end; }
 
 .auth__link { color: var(--sky); font-size: 0.9rem; font-weight: 600; }
 .auth__link:hover { text-decoration: underline; }

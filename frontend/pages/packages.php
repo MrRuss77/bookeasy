@@ -7,25 +7,28 @@
  *   1. The filter form uses method="get", so every choice goes into the URL
  *      (e.g. ?destination[]=Pokhara&duration=1-3). Results can be bookmarked or shared.
  *   2. PHP reads and CHECKS those values (backend/includes/packages.php),
- *      filters and sorts the packages, then this page displays them.
+ *      then ONE SQL query (with ? values) filters, sorts and picks the page.
  *   3. It works without JavaScript. packages.js only adds conveniences
  *      (sort changes apply at once, price check, mobile filter button).
  */
+require_once __DIR__ . '/../../backend/config/config.php';
+require_once __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../../backend/includes/packages.php';
+require_once __DIR__ . '/../../backend/includes/auth.php';
+
+// 1. Read and check the filters from the URL
+['filters' => $filters, 'errors' => $filterErrors] = readPackageFilters($_GET);
+
+// 2. Search the database: filters, sorting and the current page
+$results           = searchPackages($filters);
+$destinationCounts = getDestinationCounts();
+
 $pageTitle   = 'Tour Packages – Book Easy';
 $pageCss     = 'packages';
 $activePage  = 'packages';
 $pageScripts = ['validation', 'packages'];
 
 require __DIR__ . '/../includes/header.php';
-require __DIR__ . '/../../backend/includes/packages.php';
-
-// 1. Read and check the filters from the URL
-['filters' => $filters, 'errors' => $filterErrors] = readPackageFilters($_GET);
-
-// 2. Filter, sort and cut into pages
-$matching   = sortPackages(filterPackages(getActivePackages(), $filters), $filters['sort']);
-$results    = paginatePackages($matching, $filters['page']);
-$destinationCounts = getDestinationCounts();
 
 /**
  * Link to this page with some filters changed, e.g. a page number or a removed filter.

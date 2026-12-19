@@ -11,16 +11,18 @@ $activePage  = 'home';                   // highlights "Home" in the menu
 $pageScripts = ['validation', 'home'];   // loads assets/js/validation.js then home.js
 
 /* -------------------------------------------------------------
-   PACKAGE DATA comes from the backend (backend/includes/packages.php),
+   PACKAGE DATA comes from MySQL through backend/includes/packages.php,
    the same place the Tour Packages page uses, so counts always match.
-   In Phase 8 those functions will read from MySQL.
    ------------------------------------------------------------- */
-require __DIR__ . '/../backend/includes/packages.php';
+require_once __DIR__ . '/../backend/config/config.php';
+require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/../backend/includes/packages.php';
+require_once __DIR__ . '/../backend/includes/auth.php';
 
 $destinationCounts  = getDestinationCounts();       // ['Pokhara' => 3, ...]
 $searchDestinations = array_keys($destinationCounts);
 $featuredPackages   = getFeaturedPackages(3);
-$totalPackages      = count(getActivePackages());
+$totalPackages      = countActivePackages();
 
 // The four destinations shown as photo cards (photo files are part of the design)
 $popularDestinations = [];

@@ -36,7 +36,7 @@
 | Package details (Phase 5) | ✅ Done | `frontend/pages/package-details.php`, `backend/data/sample-package-details.php`, `assets/css/package-details.css`, `assets/js/package-details.js` |
 | Itinerary customisation (Phase 6) | ✅ Done | `frontend/pages/customise-itinerary.php`, `backend/includes/itinerary.php`, `backend/includes/session.php`, `backend/handlers/itinerary.php`, `assets/css/customise-itinerary.css`, `assets/js/customise-itinerary.js` |
 | User dashboard (Phase 7) | ✅ Done | `frontend/pages/dashboard.php`, `bookings.php`, `booking.php`, `profile.php`, `includes/account-layout-*.php`, `bookings-table.php`, `payments-table.php`, `backend/includes/account.php`, `backend/handlers/profile.php`, `assets/css/account.css`, `assets/js/profile.js` |
-| PHP/MySQL integration, login, booking and payment (Phase 8) | 🟡 Built – awaiting my review | `backend/includes/db.php`, `auth.php`, `validation.php`, `bookings.php`; `backend/handlers/auth.php`, `booking.php`; `backend/database/seed.sql`; `frontend/pages/checkout.php`, `payment.php`, `logout.php`; `assets/js/account.js` |
+| PHP/MySQL integration, login, booking and payment (Phase 8) | ✅ Done | `backend/includes/db.php`, `auth.php`, `validation.php`, `bookings.php`; `backend/handlers/auth.php`, `booking.php`; `backend/database/seed.sql`; `frontend/pages/checkout.php`, `payment.php`, `logout.php`; `assets/js/account.js` |
 
 **What was built:**
 - Shared layout: `includes/header.php` (navbar) and `includes/footer.php`, so every page has the same menu and footer

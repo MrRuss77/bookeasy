@@ -89,6 +89,9 @@ function icon(string $name, string $class = 'icon'): string
         'chevron-down' => '<path d="m6 9 6 6 6-6"/>',
         'plus'         => '<path d="M12 5v14M5 12h14"/>',
         'minus'        => '<path d="M5 12h14"/>',
+        'lock'         => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+        'grip'         => '<circle cx="9" cy="6" r="1" fill="currentColor"/><circle cx="15" cy="6" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="18" r="1" fill="currentColor"/><circle cx="15" cy="18" r="1" fill="currentColor"/>',
+        'reset'        => '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
     ];
 
     $paths = $icons[$name] ?? '';

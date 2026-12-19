@@ -51,6 +51,10 @@
 }
 
 /* ---------- 2. Reset and base ---------- */
+
+/* Elements with the "hidden" attribute must stay hidden, even when a class
+   gives them display: flex or grid (classes would otherwise win) */
+[hidden] { display: none !important; }
 *,
 *::before,
 *::after {

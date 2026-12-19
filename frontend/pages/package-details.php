@@ -16,6 +16,7 @@
 require_once __DIR__ . '/../../backend/config/config.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../../backend/includes/packages.php';
+require_once __DIR__ . '/../../backend/includes/itinerary.php';
 
 $packageId = readPackageId($_GET['id'] ?? null);
 $package   = $packageId !== null ? getPackageDetails($packageId) : null;
@@ -32,6 +33,14 @@ if ($package === null) {
     // null when the number of travellers is not valid yet
     $subtotal = $booking['travellers'] !== null ? $package['price'] * $booking['travellers'] : null;
     $bookingIsValid = $isBookingSubmitted && !$booking['errors'];
+
+    // "Customise Itinerary" (Phase 6), keeping the chosen date and travellers
+    $canCustomise = isCustomisable($package);
+    $customiseUrl = url('pages/customise-itinerary.php?' . http_build_query(array_filter([
+        'id'          => $package['id'],
+        'travel_date' => $booking['travel_date'],
+        'travellers'  => $booking['travellers'],
+    ])));
 
     // Main photo first, then any extra photos
     $photos = array_merge(
@@ -137,10 +146,15 @@ require __DIR__ . '/../includes/header.php';
                 <section class="details-card" id="itinerary" aria-labelledby="itinerary-title">
                     <div class="details-card__head">
                         <h2 class="details-card__title" id="itinerary-title">Day-by-Day Itinerary</h2>
-                        <?php if (count($package['days']) > 1): ?>
-                            <!-- Shown by package-details.js; hidden if JavaScript is off -->
-                            <button class="link-button" type="button" id="toggle-days" hidden>Expand all</button>
-                        <?php endif; ?>
+                        <div class="details-card__links">
+                            <?php if (count($package['days']) > 1): ?>
+                                <!-- Shown by package-details.js; hidden if JavaScript is off -->
+                                <button class="link-button" type="button" id="toggle-days" hidden>Expand all</button>
+                            <?php endif; ?>
+                            <?php if ($canCustomise): ?>
+                                <a class="link-button link-button--icon" href="<?= e($customiseUrl) ?>"><?= icon('route') ?>Customise this itinerary</a>
+                            <?php endif; ?>
+                        </div>
                     </div>
 
                     <?php if (!$package['days']): ?>
@@ -273,6 +287,11 @@ require __DIR__ . '/../includes/header.php';
                     </dl>
 
                     <button class="btn btn--primary btn--block btn--lg" type="submit">Book Now</button>
+                    <?php if ($canCustomise): ?>
+                        <a class="btn btn--outline btn--block booking-card__customise" href="<?= e($customiseUrl) ?>">Customise Itinerary</a>
+                    <?php else: ?>
+                        <p class="booking-card__fixed"><?= icon('lock') ?>This itinerary is set by the tour operator.</p>
+                    <?php endif; ?>
 
                     <?php if ($bookingIsValid): ?>
                         <!-- Honest message: nothing is saved until Phase 8 -->

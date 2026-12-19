@@ -10,6 +10,14 @@
  * Not in the database yet (to be added in Phase 8):
  *   'overview', 'included', 'not_included' -> columns/tables for package content
  *   'gallery' -> extra photos from assets/images/destinations/ (main photo = package image)
+ *
+ * Itinerary customisation rules (Phase 6), also to become columns in Phase 8:
+ *   day 'base'       -> where the traveller spends that day; movable activities can only
+ *                       move to another day with the same base (no boating in Chitwan)
+ *   day 'free_from'  -> on arrival days: moved activities must start at or after this time
+ *   day 'free_until' -> on departure days: moved activities must start before this time
+ *   activity 'fixed' -> true = set by the tour operator (transport, check-in, trek stages);
+ *                       it cannot be moved. Becomes activities.is_movable = 0.
  */
 
 return [
@@ -25,15 +33,18 @@ return [
         'days' => [
             [
                 'title' => 'Kathmandu to Pokhara',
+                'base' => 'Pokhara',
+                'free_from' => '15:00',
                 'description' => 'Travel west to the lake city and settle in at Lakeside.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Tourist bus to Pokhara', 'description' => 'Scenic 7-hour drive along the Trishuli River.', 'location' => 'Kathmandu'],
-                    ['start_time' => '15:00', 'name' => 'Hotel check-in', 'description' => 'Lakeside hotel with mountain views.', 'location' => 'Lakeside, Pokhara'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Tourist bus to Pokhara', 'description' => 'Scenic 7-hour drive along the Trishuli River.', 'location' => 'Kathmandu'],
+                    ['fixed' => true, 'start_time' => '15:00', 'name' => 'Hotel check-in', 'description' => 'Lakeside hotel with mountain views.', 'location' => 'Lakeside, Pokhara'],
                     ['start_time' => '17:00', 'name' => 'Phewa Lake boating', 'description' => 'Sunset boat ride to Tal Barahi Temple.', 'location' => 'Phewa Lake'],
                 ],
             ],
             [
                 'title' => 'Sarangkot Sunrise & Peace Pagoda',
+                'base' => 'Pokhara',
                 'description' => 'An early start for the mountains, then a hike above the lake.',
                 'activities' => [
                     ['start_time' => '05:00', 'name' => 'Sarangkot sunrise', 'description' => 'Drive up to watch the sun rise over Annapurna and Machhapuchhre.', 'location' => 'Sarangkot'],
@@ -43,11 +54,13 @@ return [
             ],
             [
                 'title' => 'Davis Falls & Departure',
+                'base' => 'Pokhara',
+                'free_until' => '14:00',
                 'description' => 'Waterfalls and caves in the morning before the drive back.',
                 'activities' => [
                     ['start_time' => '08:30', 'name' => 'Davis Falls and Gupteshwor Cave', 'description' => 'A waterfall that disappears underground, and the cave beneath it.', 'location' => 'Chhorepatan'],
                     ['start_time' => '11:00', 'name' => 'International Mountain Museum', 'description' => 'The history of Himalayan climbing and mountain cultures.', 'location' => 'Ratopahiro, Pokhara'],
-                    ['start_time' => '14:00', 'name' => 'Tourist bus to Kathmandu', 'description' => 'Return drive, arriving in the evening.', 'location' => 'Pokhara'],
+                    ['fixed' => true, 'start_time' => '14:00', 'name' => 'Tourist bus to Kathmandu', 'description' => 'Return drive, arriving in the evening.', 'location' => 'Pokhara'],
                 ],
             ],
         ],
@@ -62,21 +75,25 @@ return [
         'days' => [
             [
                 'title' => 'Arrival & Tharu Culture',
+                'base' => 'Chitwan',
+                'free_from' => '13:00',
                 'description' => 'Drive to Sauraha and meet the local Tharu community.',
                 'activities' => [
-                    ['start_time' => '07:00', 'name' => 'Tourist bus to Sauraha', 'description' => 'About 5 hours from Kathmandu.', 'location' => 'Kathmandu'],
-                    ['start_time' => '13:00', 'name' => 'Lodge check-in and lunch', 'description' => 'Jungle lodge at the edge of the national park.', 'location' => 'Sauraha'],
+                    ['fixed' => true, 'start_time' => '07:00', 'name' => 'Tourist bus to Sauraha', 'description' => 'About 5 hours from Kathmandu.', 'location' => 'Kathmandu'],
+                    ['fixed' => true, 'start_time' => '13:00', 'name' => 'Lodge check-in and lunch', 'description' => 'Jungle lodge at the edge of the national park.', 'location' => 'Sauraha'],
                     ['start_time' => '16:00', 'name' => 'Tharu village walk', 'description' => 'Mud-walled houses and daily life in a Tharu village.', 'location' => 'Sauraha'],
                     ['start_time' => '19:00', 'name' => 'Tharu cultural dance', 'description' => 'Traditional stick dance performed by local youth.', 'location' => 'Sauraha'],
                 ],
             ],
             [
                 'title' => 'Jungle Safari & Departure',
+                'base' => 'Chitwan',
+                'free_until' => '13:30',
                 'description' => 'River and jungle in the morning, then the drive back.',
                 'activities' => [
                     ['start_time' => '06:30', 'name' => 'Canoe ride on the Rapti River', 'description' => 'Look for crocodiles and kingfishers from a dugout canoe.', 'location' => 'Rapti River'],
-                    ['start_time' => '08:30', 'name' => 'Jeep safari', 'description' => 'Four hours in the park looking for rhinos, deer and, with luck, a tiger.', 'location' => 'Chitwan National Park'],
-                    ['start_time' => '13:30', 'name' => 'Tourist bus to Kathmandu', 'description' => 'Return drive, arriving in the evening.', 'location' => 'Sauraha'],
+                    ['fixed' => true, 'start_time' => '08:30', 'name' => 'Jeep safari', 'description' => 'Four hours in the park looking for rhinos, deer and, with luck, a tiger.', 'location' => 'Chitwan National Park'],
+                    ['fixed' => true, 'start_time' => '13:30', 'name' => 'Tourist bus to Kathmandu', 'description' => 'Return drive, arriving in the evening.', 'location' => 'Sauraha'],
                 ],
             ],
         ],
@@ -91,6 +108,7 @@ return [
         'days' => [
             [
                 'title' => 'Durbar Square & Swayambhunath',
+                'base' => 'Kathmandu',
                 'description' => 'The old royal palace and the hilltop Monkey Temple.',
                 'activities' => [
                     ['start_time' => '09:00', 'name' => 'Kathmandu Durbar Square', 'description' => 'Palaces, temples and the house of the Kumari, the living goddess.', 'location' => 'Basantapur'],
@@ -100,6 +118,7 @@ return [
             ],
             [
                 'title' => 'Pashupatinath, Boudhanath & Patan',
+                'base' => 'Kathmandu',
                 'description' => 'Hindu and Buddhist holy sites, then the city of fine arts.',
                 'activities' => [
                     ['start_time' => '09:00', 'name' => 'Pashupatinath Temple', 'description' => 'Nepal\'s most sacred Hindu temple on the Bagmati River.', 'location' => 'Gaushala'],
@@ -119,92 +138,104 @@ return [
         'days' => [
             [
                 'title' => 'Fly to Lukla, trek to Phakding',
+                'base' => 'Phakding',
                 'description' => 'A short mountain flight and an easy first walk.',
                 'activities' => [
-                    ['start_time' => '06:30', 'name' => 'Flight to Lukla', 'description' => 'Thirty-minute flight to Tenzing-Hillary Airport.', 'location' => 'Kathmandu'],
-                    ['start_time' => '09:00', 'name' => 'Trek to Phakding', 'description' => 'About 3 hours downhill along the Dudh Koshi River.', 'location' => 'Phakding'],
+                    ['fixed' => true, 'start_time' => '06:30', 'name' => 'Flight to Lukla', 'description' => 'Thirty-minute flight to Tenzing-Hillary Airport.', 'location' => 'Kathmandu'],
+                    ['fixed' => true, 'start_time' => '09:00', 'name' => 'Trek to Phakding', 'description' => 'About 3 hours downhill along the Dudh Koshi River.', 'location' => 'Phakding'],
                 ],
             ],
             [
                 'title' => 'Trek to Namche Bazaar',
+                'base' => 'Namche Bazaar',
                 'description' => 'Suspension bridges and the first view of Everest.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Namche Bazaar', 'description' => 'Cross the Hillary Bridge and climb to the Sherpa capital (6 hours).', 'location' => 'Namche Bazaar'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Namche Bazaar', 'description' => 'Cross the Hillary Bridge and climb to the Sherpa capital (6 hours).', 'location' => 'Namche Bazaar'],
                 ],
             ],
             [
                 'title' => 'Acclimatisation in Namche',
+                'base' => 'Namche Bazaar',
                 'description' => 'A rest day with a short hike to help your body adjust.',
                 'activities' => [
-                    ['start_time' => '08:00', 'name' => 'Hike to Everest View Hotel', 'description' => 'Climb high, sleep low: views of Everest, Lhotse and Ama Dablam.', 'location' => 'Syangboche'],
-                    ['start_time' => '14:00', 'name' => 'Sherpa Culture Museum', 'description' => 'Learn about Sherpa life and mountaineering history.', 'location' => 'Namche Bazaar'],
+                    ['fixed' => true, 'start_time' => '08:00', 'name' => 'Hike to Everest View Hotel', 'description' => 'Climb high, sleep low: views of Everest, Lhotse and Ama Dablam.', 'location' => 'Syangboche'],
+                    ['fixed' => true, 'start_time' => '14:00', 'name' => 'Sherpa Culture Museum', 'description' => 'Learn about Sherpa life and mountaineering history.', 'location' => 'Namche Bazaar'],
                 ],
             ],
             [
                 'title' => 'Trek to Tengboche',
+                'base' => 'Tengboche',
                 'description' => 'Up through rhododendron forest to the famous monastery.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Tengboche', 'description' => 'About 5 hours with a steep final climb.', 'location' => 'Tengboche'],
-                    ['start_time' => '15:00', 'name' => 'Tengboche Monastery prayers', 'description' => 'Join the monks\' afternoon prayer ceremony.', 'location' => 'Tengboche'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Tengboche', 'description' => 'About 5 hours with a steep final climb.', 'location' => 'Tengboche'],
+                    ['fixed' => true, 'start_time' => '15:00', 'name' => 'Tengboche Monastery prayers', 'description' => 'Join the monks\' afternoon prayer ceremony.', 'location' => 'Tengboche'],
                 ],
             ],
             [
                 'title' => 'Trek to Dingboche',
+                'base' => 'Dingboche',
                 'description' => 'Above the tree line into the Imja valley.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Dingboche', 'description' => 'About 5 hours past Pangboche village.', 'location' => 'Dingboche'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Dingboche', 'description' => 'About 5 hours past Pangboche village.', 'location' => 'Dingboche'],
                 ],
             ],
             [
                 'title' => 'Acclimatisation in Dingboche',
+                'base' => 'Dingboche',
                 'description' => 'A second rest day before the high section.',
                 'activities' => [
-                    ['start_time' => '08:00', 'name' => 'Nangkartshang viewpoint hike', 'description' => 'Hike to about 5,000 m with views of Makalu, then return to rest.', 'location' => 'Dingboche'],
+                    ['fixed' => true, 'start_time' => '08:00', 'name' => 'Nangkartshang viewpoint hike', 'description' => 'Hike to about 5,000 m with views of Makalu, then return to rest.', 'location' => 'Dingboche'],
                 ],
             ],
             [
                 'title' => 'Trek to Lobuche',
+                'base' => 'Lobuche',
                 'description' => 'Past the climbers\' memorials at Thukla Pass.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Lobuche', 'description' => 'About 5 hours along the Khumbu Glacier moraine.', 'location' => 'Lobuche'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Lobuche', 'description' => 'About 5 hours along the Khumbu Glacier moraine.', 'location' => 'Lobuche'],
                 ],
             ],
             [
                 'title' => 'Everest Base Camp',
+                'base' => 'Gorak Shep',
                 'description' => 'The big day: reach the foot of the world\'s highest mountain.',
                 'activities' => [
-                    ['start_time' => '06:30', 'name' => 'Trek to Gorak Shep', 'description' => 'Three hours to the last teahouse settlement.', 'location' => 'Gorak Shep'],
-                    ['start_time' => '12:30', 'name' => 'Everest Base Camp', 'description' => 'Walk along the glacier to base camp (5,364 m) and back.', 'location' => 'Everest Base Camp'],
+                    ['fixed' => true, 'start_time' => '06:30', 'name' => 'Trek to Gorak Shep', 'description' => 'Three hours to the last teahouse settlement.', 'location' => 'Gorak Shep'],
+                    ['fixed' => true, 'start_time' => '12:30', 'name' => 'Everest Base Camp', 'description' => 'Walk along the glacier to base camp (5,364 m) and back.', 'location' => 'Everest Base Camp'],
                 ],
             ],
             [
                 'title' => 'Kala Patthar & descent to Pheriche',
+                'base' => 'Pheriche',
                 'description' => 'Sunrise on Everest, then down to thicker air.',
                 'activities' => [
-                    ['start_time' => '04:30', 'name' => 'Kala Patthar sunrise', 'description' => 'Climb to 5,545 m for the best close-up view of Everest.', 'location' => 'Kala Patthar'],
-                    ['start_time' => '10:00', 'name' => 'Descend to Pheriche', 'description' => 'About 5 hours downhill.', 'location' => 'Pheriche'],
+                    ['fixed' => true, 'start_time' => '04:30', 'name' => 'Kala Patthar sunrise', 'description' => 'Climb to 5,545 m for the best close-up view of Everest.', 'location' => 'Kala Patthar'],
+                    ['fixed' => true, 'start_time' => '10:00', 'name' => 'Descend to Pheriche', 'description' => 'About 5 hours downhill.', 'location' => 'Pheriche'],
                 ],
             ],
             [
                 'title' => 'Trek to Namche Bazaar',
+                'base' => 'Namche Bazaar',
                 'description' => 'A long but easier day back down the valley.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Namche Bazaar', 'description' => 'About 7 hours via Tengboche.', 'location' => 'Namche Bazaar'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Namche Bazaar', 'description' => 'About 7 hours via Tengboche.', 'location' => 'Namche Bazaar'],
                 ],
             ],
             [
                 'title' => 'Trek to Lukla',
+                'base' => 'Lukla',
                 'description' => 'The last day on foot.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Lukla', 'description' => 'About 7 hours back along the Dudh Koshi.', 'location' => 'Lukla'],
-                    ['start_time' => '19:00', 'name' => 'Farewell dinner with the crew', 'description' => 'Celebrate the trek with your guide and porter.', 'location' => 'Lukla'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Lukla', 'description' => 'About 7 hours back along the Dudh Koshi.', 'location' => 'Lukla'],
+                    ['fixed' => true, 'start_time' => '19:00', 'name' => 'Farewell dinner with the crew', 'description' => 'Celebrate the trek with your guide and porter.', 'location' => 'Lukla'],
                 ],
             ],
             [
                 'title' => 'Fly back to Kathmandu',
+                'base' => 'Lukla',
                 'description' => 'Morning flight out of the mountains.',
                 'activities' => [
-                    ['start_time' => '07:00', 'name' => 'Flight to Kathmandu', 'description' => 'Flights can be delayed by mountain weather; keep a spare day before flying home.', 'location' => 'Lukla'],
+                    ['fixed' => true, 'start_time' => '07:00', 'name' => 'Flight to Kathmandu', 'description' => 'Flights can be delayed by mountain weather; keep a spare day before flying home.', 'location' => 'Lukla'],
                 ],
             ],
         ],
@@ -219,9 +250,11 @@ return [
         'days' => [
             [
                 'title' => 'Maya Devi Temple & Sacred Garden',
+                'base' => 'Lumbini',
+                'free_from' => '12:00',
                 'description' => 'The exact place where the Buddha is believed to have been born.',
                 'activities' => [
-                    ['start_time' => '12:00', 'name' => 'Hotel check-in', 'description' => 'Meet your guide in Lumbini.', 'location' => 'Lumbini'],
+                    ['fixed' => true, 'start_time' => '12:00', 'name' => 'Hotel check-in', 'description' => 'Meet your guide in Lumbini.', 'location' => 'Lumbini'],
                     ['start_time' => '14:00', 'name' => 'Maya Devi Temple', 'description' => 'The marker stone of the Buddha\'s birthplace.', 'location' => 'Sacred Garden'],
                     ['start_time' => '15:30', 'name' => 'Ashoka Pillar and Puskarini Pond', 'description' => 'Emperor Ashoka\'s pillar from 249 BC and the sacred pond.', 'location' => 'Sacred Garden'],
                     ['start_time' => '18:00', 'name' => 'World Peace Flame', 'description' => 'Evening visit to the eternal flame for world peace.', 'location' => 'Lumbini'],
@@ -229,11 +262,13 @@ return [
             ],
             [
                 'title' => 'Monastic Zone by Bicycle',
+                'base' => 'Lumbini',
+                'free_until' => '14:00',
                 'description' => 'Temples built by Buddhist communities from many countries.',
                 'activities' => [
                     ['start_time' => '07:30', 'name' => 'Monastery cycling tour', 'description' => 'Chinese, Thai, Myanmar, German and Korean monasteries.', 'location' => 'Monastic Zone'],
                     ['start_time' => '11:30', 'name' => 'Lumbini Museum', 'description' => 'Ancient coins, sculptures and religious texts.', 'location' => 'Lumbini'],
-                    ['start_time' => '14:00', 'name' => 'Departure', 'description' => 'Tour ends after lunch.', 'location' => 'Lumbini'],
+                    ['fixed' => true, 'start_time' => '14:00', 'name' => 'Departure', 'description' => 'Tour ends after lunch.', 'location' => 'Lumbini'],
                 ],
             ],
         ],
@@ -248,49 +283,57 @@ return [
         'days' => [
             [
                 'title' => 'Fly to Jomsom, trek to Kagbeni',
+                'base' => 'Kagbeni',
                 'description' => 'Into the Kali Gandaki valley and the gateway to Mustang.',
                 'activities' => [
-                    ['start_time' => '07:00', 'name' => 'Flight to Jomsom', 'description' => 'Twenty-minute flight between Dhaulagiri and Annapurna.', 'location' => 'Pokhara'],
-                    ['start_time' => '09:30', 'name' => 'Trek to Kagbeni', 'description' => 'About 3 hours along the windy riverbed.', 'location' => 'Kagbeni'],
+                    ['fixed' => true, 'start_time' => '07:00', 'name' => 'Flight to Jomsom', 'description' => 'Twenty-minute flight between Dhaulagiri and Annapurna.', 'location' => 'Pokhara'],
+                    ['fixed' => true, 'start_time' => '09:30', 'name' => 'Trek to Kagbeni', 'description' => 'About 3 hours along the windy riverbed.', 'location' => 'Kagbeni'],
                 ],
             ],
             [
                 'title' => 'Trek to Chele',
+                'base' => 'Chele',
                 'description' => 'Permit check and the start of the restricted area.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Chele', 'description' => 'About 6 hours past Tangbe village and its whitewashed houses.', 'location' => 'Chele'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Chele', 'description' => 'About 6 hours past Tangbe village and its whitewashed houses.', 'location' => 'Chele'],
                 ],
             ],
             [
                 'title' => 'Trek to Syangboche',
+                'base' => 'Syangboche',
                 'description' => 'Over two passes with wide desert views.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Syangboche', 'description' => 'About 6 hours crossing the Taklam La and Dajori La.', 'location' => 'Syangboche, Mustang'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Syangboche', 'description' => 'About 6 hours crossing the Taklam La and Dajori La.', 'location' => 'Syangboche, Mustang'],
                 ],
             ],
             [
                 'title' => 'Trek to Ghami',
+                'base' => 'Ghami',
                 'description' => 'Past long mani walls and red chortens.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Ghami', 'description' => 'About 5 hours to one of the largest villages in Lo.', 'location' => 'Ghami'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Ghami', 'description' => 'About 5 hours to one of the largest villages in Lo.', 'location' => 'Ghami'],
                 ],
             ],
             [
                 'title' => 'Trek to Tsarang',
+                'base' => 'Tsarang',
                 'description' => 'The longest mani wall in Nepal.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Tsarang', 'description' => 'About 5 hours to the old palace and monastery of Tsarang.', 'location' => 'Tsarang'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Tsarang', 'description' => 'About 5 hours to the old palace and monastery of Tsarang.', 'location' => 'Tsarang'],
                 ],
             ],
             [
                 'title' => 'Trek to Lo Manthang',
+                'base' => 'Lo Manthang',
+                'free_from' => '12:00',
                 'description' => 'Reach the walled capital of the old kingdom.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Lo Manthang', 'description' => 'About 4 hours over the Lo La pass.', 'location' => 'Lo Manthang'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Lo Manthang', 'description' => 'About 4 hours over the Lo La pass.', 'location' => 'Lo Manthang'],
                 ],
             ],
             [
                 'title' => 'Explore Lo Manthang',
+                'base' => 'Lo Manthang',
                 'description' => 'Monasteries and the royal palace inside the city walls.',
                 'activities' => [
                     ['start_time' => '09:00', 'name' => 'Jampa and Thubchen monasteries', 'description' => '15th-century monasteries with famous wall paintings.', 'location' => 'Lo Manthang'],
@@ -299,6 +342,7 @@ return [
             ],
             [
                 'title' => 'Chhoser cave day trip',
+                'base' => 'Lo Manthang',
                 'description' => 'Ancient cliff dwellings north of Lo Manthang.',
                 'activities' => [
                     ['start_time' => '08:00', 'name' => 'Jhong Cave', 'description' => 'A five-storey cave complex carved into the cliff.', 'location' => 'Chhoser'],
@@ -307,16 +351,18 @@ return [
             ],
             [
                 'title' => 'Drive to Jomsom',
+                'base' => 'Jomsom',
                 'description' => 'A long jeep ride back down the Kali Gandaki.',
                 'activities' => [
-                    ['start_time' => '07:00', 'name' => 'Jeep to Jomsom', 'description' => 'About 8 hours on a rough mountain road.', 'location' => 'Lo Manthang'],
+                    ['fixed' => true, 'start_time' => '07:00', 'name' => 'Jeep to Jomsom', 'description' => 'About 8 hours on a rough mountain road.', 'location' => 'Lo Manthang'],
                 ],
             ],
             [
                 'title' => 'Fly to Pokhara',
+                'base' => 'Jomsom',
                 'description' => 'Morning flight back to the lakes.',
                 'activities' => [
-                    ['start_time' => '07:00', 'name' => 'Flight to Pokhara', 'description' => 'Flights only run in the calm morning air.', 'location' => 'Jomsom'],
+                    ['fixed' => true, 'start_time' => '07:00', 'name' => 'Flight to Pokhara', 'description' => 'Flights only run in the calm morning air.', 'location' => 'Jomsom'],
                 ],
             ],
         ],
@@ -333,13 +379,14 @@ return [
         'days' => [
             [
                 'title' => 'Sunrise and paragliding',
+                'base' => 'Pokhara',
                 'description' => 'An early start and a flight over the lake.',
                 'activities' => [
-                    ['start_time' => '04:45', 'name' => 'Hotel pick-up', 'description' => 'Drive up to Sarangkot in the dark.', 'location' => 'Lakeside, Pokhara'],
-                    ['start_time' => '05:45', 'name' => 'Sunrise viewpoint', 'description' => 'Watch the Annapurna range turn pink and gold.', 'location' => 'Sarangkot'],
-                    ['start_time' => '07:30', 'name' => 'Breakfast with a view', 'description' => 'Breakfast at a café on the ridge.', 'location' => 'Sarangkot'],
-                    ['start_time' => '10:00', 'name' => 'Tandem paragliding', 'description' => 'About 30 minutes in the air, landing beside Phewa Lake.', 'location' => 'Sarangkot take-off'],
-                    ['start_time' => '11:00', 'name' => 'Drop-off at your hotel', 'description' => 'Back in Lakeside by late morning.', 'location' => 'Lakeside, Pokhara'],
+                    ['fixed' => true, 'start_time' => '04:45', 'name' => 'Hotel pick-up', 'description' => 'Drive up to Sarangkot in the dark.', 'location' => 'Lakeside, Pokhara'],
+                    ['fixed' => true, 'start_time' => '05:45', 'name' => 'Sunrise viewpoint', 'description' => 'Watch the Annapurna range turn pink and gold.', 'location' => 'Sarangkot'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Breakfast with a view', 'description' => 'Breakfast at a café on the ridge.', 'location' => 'Sarangkot'],
+                    ['fixed' => true, 'start_time' => '10:00', 'name' => 'Tandem paragliding', 'description' => 'About 30 minutes in the air, landing beside Phewa Lake.', 'location' => 'Sarangkot take-off'],
+                    ['fixed' => true, 'start_time' => '11:00', 'name' => 'Drop-off at your hotel', 'description' => 'Back in Lakeside by late morning.', 'location' => 'Lakeside, Pokhara'],
                 ],
             ],
         ],
@@ -354,15 +401,18 @@ return [
         'days' => [
             [
                 'title' => 'Welcome to the village',
+                'base' => 'Chitwan',
+                'free_from' => '13:00',
                 'description' => 'Meet your host family and settle in.',
                 'activities' => [
-                    ['start_time' => '13:00', 'name' => 'Arrival and welcome', 'description' => 'Traditional welcome and lunch with your host family.', 'location' => 'Barauli'],
+                    ['fixed' => true, 'start_time' => '13:00', 'name' => 'Arrival and welcome', 'description' => 'Traditional welcome and lunch with your host family.', 'location' => 'Barauli'],
                     ['start_time' => '16:00', 'name' => 'Village walk', 'description' => 'See Tharu houses decorated with clay paintings.', 'location' => 'Barauli'],
                     ['start_time' => '18:30', 'name' => 'Cook dinner together', 'description' => 'Learn to make dhikri and fish curry.', 'location' => 'Host family home'],
                 ],
             ],
             [
                 'title' => 'Forest and farm life',
+                'base' => 'Chitwan',
                 'description' => 'A full day of village activities.',
                 'activities' => [
                     ['start_time' => '07:00', 'name' => 'Community forest walk', 'description' => 'Bird-watching with a local guide.', 'location' => 'Barauli community forest'],
@@ -373,10 +423,12 @@ return [
             ],
             [
                 'title' => 'River morning & departure',
+                'base' => 'Chitwan',
+                'free_until' => '10:00',
                 'description' => 'A last walk before saying goodbye.',
                 'activities' => [
                     ['start_time' => '06:30', 'name' => 'Narayani River walk', 'description' => 'Morning mist and birdlife along the river.', 'location' => 'Narayani River'],
-                    ['start_time' => '10:00', 'name' => 'Farewell and departure', 'description' => 'Tour ends after breakfast.', 'location' => 'Barauli'],
+                    ['fixed' => true, 'start_time' => '10:00', 'name' => 'Farewell and departure', 'description' => 'Tour ends after breakfast.', 'location' => 'Barauli'],
                 ],
             ],
         ],
@@ -391,6 +443,7 @@ return [
         'days' => [
             [
                 'title' => 'Kathmandu Durbar Square & Swayambhunath',
+                'base' => 'Kathmandu',
                 'description' => 'The heart of the old city.',
                 'activities' => [
                     ['start_time' => '09:00', 'name' => 'Kathmandu Durbar Square', 'description' => 'Palaces, temples and the Kumari Ghar.', 'location' => 'Basantapur'],
@@ -399,6 +452,7 @@ return [
             ],
             [
                 'title' => 'Patan, city of fine arts',
+                'base' => 'Kathmandu',
                 'description' => 'Temples, courtyards and craft workshops.',
                 'activities' => [
                     ['start_time' => '09:00', 'name' => 'Patan Durbar Square and Museum', 'description' => 'Some of the finest Newari architecture in Nepal.', 'location' => 'Lalitpur'],
@@ -408,28 +462,33 @@ return [
             ],
             [
                 'title' => 'Bhaktapur',
+                'base' => 'Kathmandu',
+                'free_until' => '17:00',
                 'description' => 'The best-preserved medieval city in the valley.',
                 'activities' => [
                     ['start_time' => '09:00', 'name' => 'Bhaktapur Durbar Square', 'description' => 'The 55-window palace and Nyatapola Temple.', 'location' => 'Bhaktapur'],
                     ['start_time' => '13:00', 'name' => 'Pottery Square', 'description' => 'Try the potter\'s wheel and taste juju dhau (king curd).', 'location' => 'Bhaktapur'],
-                    ['start_time' => '17:00', 'name' => 'Drive to Nagarkot', 'description' => 'Overnight on the valley rim.', 'location' => 'Nagarkot'],
+                    ['fixed' => true, 'start_time' => '17:00', 'name' => 'Drive to Nagarkot', 'description' => 'Overnight on the valley rim.', 'location' => 'Nagarkot'],
                 ],
             ],
             [
                 'title' => 'Nagarkot sunrise & Changu Narayan',
+                'base' => 'Nagarkot',
                 'description' => 'Mountain views and the oldest temple in the valley.',
                 'activities' => [
                     ['start_time' => '05:30', 'name' => 'Nagarkot sunrise', 'description' => 'On a clear day, a view from Dhaulagiri to Everest.', 'location' => 'Nagarkot'],
                     ['start_time' => '09:00', 'name' => 'Hike to Changu Narayan', 'description' => 'About 3 hours downhill through villages.', 'location' => 'Changunarayan'],
-                    ['start_time' => '15:00', 'name' => 'Return to Kathmandu', 'description' => 'Drive back to your hotel.', 'location' => 'Kathmandu'],
+                    ['fixed' => true, 'start_time' => '15:00', 'name' => 'Return to Kathmandu', 'description' => 'Drive back to your hotel.', 'location' => 'Kathmandu'],
                 ],
             ],
             [
                 'title' => 'Newari cooking class & departure',
+                'base' => 'Kathmandu',
+                'free_until' => '14:00',
                 'description' => 'Cook and eat a traditional Newari feast.',
                 'activities' => [
                     ['start_time' => '10:00', 'name' => 'Newari cooking class', 'description' => 'Make momo, bara and choila with a local family, then eat together.', 'location' => 'Kathmandu'],
-                    ['start_time' => '14:00', 'name' => 'Departure', 'description' => 'Tour ends after the class.', 'location' => 'Kathmandu'],
+                    ['fixed' => true, 'start_time' => '14:00', 'name' => 'Departure', 'description' => 'Tour ends after the class.', 'location' => 'Kathmandu'],
                 ],
             ],
         ],
@@ -444,55 +503,62 @@ return [
         'days' => [
             [
                 'title' => 'Fly to Lukla, trek to Phakding',
+                'base' => 'Phakding',
                 'description' => 'Into the Khumbu region.',
                 'activities' => [
-                    ['start_time' => '06:30', 'name' => 'Flight to Lukla', 'description' => 'Thirty-minute mountain flight.', 'location' => 'Kathmandu'],
-                    ['start_time' => '09:00', 'name' => 'Trek to Phakding', 'description' => 'About 3 hours along the river.', 'location' => 'Phakding'],
+                    ['fixed' => true, 'start_time' => '06:30', 'name' => 'Flight to Lukla', 'description' => 'Thirty-minute mountain flight.', 'location' => 'Kathmandu'],
+                    ['fixed' => true, 'start_time' => '09:00', 'name' => 'Trek to Phakding', 'description' => 'About 3 hours along the river.', 'location' => 'Phakding'],
                 ],
             ],
             [
                 'title' => 'Trek to Namche Bazaar',
+                'base' => 'Namche Bazaar',
                 'description' => 'Up to the Sherpa capital.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Namche Bazaar', 'description' => 'About 6 hours with the first view of Everest.', 'location' => 'Namche Bazaar'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Namche Bazaar', 'description' => 'About 6 hours with the first view of Everest.', 'location' => 'Namche Bazaar'],
                 ],
             ],
             [
                 'title' => 'Everest View Hotel',
+                'base' => 'Namche Bazaar',
                 'description' => 'An acclimatisation hike with a famous view.',
                 'activities' => [
-                    ['start_time' => '08:00', 'name' => 'Hike to Everest View Hotel', 'description' => 'Tea with a view of Everest and Ama Dablam.', 'location' => 'Syangboche'],
-                    ['start_time' => '14:00', 'name' => 'Namche market walk', 'description' => 'Shops, bakeries and the Sherpa Culture Museum.', 'location' => 'Namche Bazaar'],
+                    ['fixed' => true, 'start_time' => '08:00', 'name' => 'Hike to Everest View Hotel', 'description' => 'Tea with a view of Everest and Ama Dablam.', 'location' => 'Syangboche'],
+                    ['fixed' => true, 'start_time' => '14:00', 'name' => 'Namche market walk', 'description' => 'Shops, bakeries and the Sherpa Culture Museum.', 'location' => 'Namche Bazaar'],
                 ],
             ],
             [
                 'title' => 'Trek to Tengboche',
+                'base' => 'Tengboche',
                 'description' => 'The monastery with the best mountain backdrop in Nepal.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Tengboche', 'description' => 'About 5 hours through rhododendron forest.', 'location' => 'Tengboche'],
-                    ['start_time' => '15:00', 'name' => 'Monastery prayers', 'description' => 'Afternoon prayer ceremony with the monks.', 'location' => 'Tengboche'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Tengboche', 'description' => 'About 5 hours through rhododendron forest.', 'location' => 'Tengboche'],
+                    ['fixed' => true, 'start_time' => '15:00', 'name' => 'Monastery prayers', 'description' => 'Afternoon prayer ceremony with the monks.', 'location' => 'Tengboche'],
                 ],
             ],
             [
                 'title' => 'Return via Khumjung',
+                'base' => 'Namche Bazaar',
                 'description' => 'Back to Namche through traditional villages.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Khumjung', 'description' => 'Visit the school founded by Sir Edmund Hillary.', 'location' => 'Khumjung'],
-                    ['start_time' => '13:00', 'name' => 'Walk to Namche Bazaar', 'description' => 'About 2 hours downhill.', 'location' => 'Namche Bazaar'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Khumjung', 'description' => 'Visit the school founded by Sir Edmund Hillary.', 'location' => 'Khumjung'],
+                    ['fixed' => true, 'start_time' => '13:00', 'name' => 'Walk to Namche Bazaar', 'description' => 'About 2 hours downhill.', 'location' => 'Namche Bazaar'],
                 ],
             ],
             [
                 'title' => 'Trek to Lukla',
+                'base' => 'Lukla',
                 'description' => 'The last day of walking.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Trek to Lukla', 'description' => 'About 7 hours back along the Dudh Koshi.', 'location' => 'Lukla'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Trek to Lukla', 'description' => 'About 7 hours back along the Dudh Koshi.', 'location' => 'Lukla'],
                 ],
             ],
             [
                 'title' => 'Fly back to Kathmandu',
+                'base' => 'Lukla',
                 'description' => 'Morning flight out of the mountains.',
                 'activities' => [
-                    ['start_time' => '07:00', 'name' => 'Flight to Kathmandu', 'description' => 'Flights can be delayed by mountain weather.', 'location' => 'Lukla'],
+                    ['fixed' => true, 'start_time' => '07:00', 'name' => 'Flight to Kathmandu', 'description' => 'Flights can be delayed by mountain weather.', 'location' => 'Lukla'],
                 ],
             ],
         ],
@@ -510,14 +576,17 @@ return [
         'days' => [
             [
                 'title' => 'Kathmandu to Pokhara',
+                'base' => 'Pokhara',
+                'free_from' => '15:00',
                 'description' => 'Travel west to the lakes.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Tourist bus to Pokhara', 'description' => 'Scenic 7-hour drive along the Trishuli River.', 'location' => 'Kathmandu'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Tourist bus to Pokhara', 'description' => 'Scenic 7-hour drive along the Trishuli River.', 'location' => 'Kathmandu'],
                     ['start_time' => '17:00', 'name' => 'Phewa Lake boating', 'description' => 'Sunset boat ride to Tal Barahi Temple.', 'location' => 'Phewa Lake'],
                 ],
             ],
             [
                 'title' => 'Sarangkot Sunrise & Peace Pagoda',
+                'base' => 'Pokhara',
                 'description' => 'Mountains at dawn and a hike above the lake.',
                 'activities' => [
                     ['start_time' => '05:00', 'name' => 'Sarangkot sunrise', 'description' => 'Sunrise over Annapurna and Machhapuchhre.', 'location' => 'Sarangkot'],
@@ -526,6 +595,7 @@ return [
             ],
             [
                 'title' => 'Waterfalls, caves & free time',
+                'base' => 'Pokhara',
                 'description' => 'An easy day in Pokhara.',
                 'activities' => [
                     ['start_time' => '09:00', 'name' => 'Davis Falls and Gupteshwor Cave', 'description' => 'The waterfall that vanishes underground.', 'location' => 'Chhorepatan'],
@@ -534,27 +604,32 @@ return [
             ],
             [
                 'title' => 'Pokhara to Chitwan',
+                'base' => 'Chitwan',
+                'free_from' => '14:00',
                 'description' => 'From the mountains to the jungle.',
                 'activities' => [
-                    ['start_time' => '07:30', 'name' => 'Tourist bus to Sauraha', 'description' => 'About 5 hours south.', 'location' => 'Pokhara'],
+                    ['fixed' => true, 'start_time' => '07:30', 'name' => 'Tourist bus to Sauraha', 'description' => 'About 5 hours south.', 'location' => 'Pokhara'],
                     ['start_time' => '16:00', 'name' => 'Tharu village walk', 'description' => 'Daily life in a Tharu village.', 'location' => 'Sauraha'],
                     ['start_time' => '19:00', 'name' => 'Tharu cultural dance', 'description' => 'Traditional stick dance.', 'location' => 'Sauraha'],
                 ],
             ],
             [
                 'title' => 'Jungle Safari',
+                'base' => 'Chitwan',
                 'description' => 'A full day in Chitwan National Park.',
                 'activities' => [
                     ['start_time' => '06:30', 'name' => 'Canoe ride on the Rapti River', 'description' => 'Crocodiles and river birds from a dugout canoe.', 'location' => 'Rapti River'],
-                    ['start_time' => '08:30', 'name' => 'Jeep safari', 'description' => 'Look for rhinos, deer and wild elephants.', 'location' => 'Chitwan National Park'],
+                    ['fixed' => true, 'start_time' => '08:30', 'name' => 'Jeep safari', 'description' => 'Look for rhinos, deer and wild elephants.', 'location' => 'Chitwan National Park'],
                     ['start_time' => '16:00', 'name' => 'Sunset by the river', 'description' => 'Watch the sun set over the Rapti.', 'location' => 'Sauraha'],
                 ],
             ],
             [
                 'title' => 'Return to Kathmandu',
+                'base' => 'Chitwan',
+                'free_until' => '07:00',
                 'description' => 'End of the tour.',
                 'activities' => [
-                    ['start_time' => '07:00', 'name' => 'Tourist bus to Kathmandu', 'description' => 'About 6 hours, arriving mid-afternoon.', 'location' => 'Sauraha'],
+                    ['fixed' => true, 'start_time' => '07:00', 'name' => 'Tourist bus to Kathmandu', 'description' => 'About 6 hours, arriving mid-afternoon.', 'location' => 'Sauraha'],
                 ],
             ],
         ],
@@ -569,14 +644,17 @@ return [
         'days' => [
             [
                 'title' => 'Arrive in Lumbini',
+                'base' => 'Lumbini',
+                'free_from' => '12:00',
                 'description' => 'The Sacred Garden in the afternoon.',
                 'activities' => [
-                    ['start_time' => '12:00', 'name' => 'Hotel check-in', 'description' => 'Meet your guide.', 'location' => 'Lumbini'],
+                    ['fixed' => true, 'start_time' => '12:00', 'name' => 'Hotel check-in', 'description' => 'Meet your guide.', 'location' => 'Lumbini'],
                     ['start_time' => '14:30', 'name' => 'Maya Devi Temple', 'description' => 'The birthplace of the Buddha and the Ashoka Pillar.', 'location' => 'Sacred Garden'],
                 ],
             ],
             [
                 'title' => 'Monastic Zone by Bicycle',
+                'base' => 'Lumbini',
                 'description' => 'Temples from Buddhist communities around the world.',
                 'activities' => [
                     ['start_time' => '07:30', 'name' => 'Monastery cycling tour', 'description' => 'Visit monasteries from more than ten countries.', 'location' => 'Monastic Zone'],
@@ -585,14 +663,17 @@ return [
             ],
             [
                 'title' => 'Drive to Tansen',
+                'base' => 'Tansen',
+                'free_from' => '14:00',
                 'description' => 'Up into the Mahabharat hills.',
                 'activities' => [
-                    ['start_time' => '09:00', 'name' => 'Drive to Tansen', 'description' => 'About 4 hours on winding hill roads.', 'location' => 'Lumbini'],
+                    ['fixed' => true, 'start_time' => '09:00', 'name' => 'Drive to Tansen', 'description' => 'About 4 hours on winding hill roads.', 'location' => 'Lumbini'],
                     ['start_time' => '17:00', 'name' => 'Sunset at Srinagar Hill', 'description' => 'Views of the Annapurna and Dhaulagiri ranges.', 'location' => 'Srinagar Hill, Tansen'],
                 ],
             ],
             [
                 'title' => 'Tansen old town',
+                'base' => 'Tansen',
                 'description' => 'Newari heritage and local crafts.',
                 'activities' => [
                     ['start_time' => '09:00', 'name' => 'Old town walk', 'description' => 'Amar Narayan Temple, Tansen Durbar and the bazaar.', 'location' => 'Tansen'],
@@ -602,9 +683,11 @@ return [
             ],
             [
                 'title' => 'Departure',
+                'base' => 'Tansen',
+                'free_until' => '09:00',
                 'description' => 'Tour ends in the morning.',
                 'activities' => [
-                    ['start_time' => '09:00', 'name' => 'Departure from Tansen', 'description' => 'Drop-off at Butwal for onward buses.', 'location' => 'Tansen'],
+                    ['fixed' => true, 'start_time' => '09:00', 'name' => 'Departure from Tansen', 'description' => 'Drop-off at Butwal for onward buses.', 'location' => 'Tansen'],
                 ],
             ],
         ],

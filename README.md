@@ -35,9 +35,9 @@ bookeasy/
 │   └── assets/            css/, js/, images/
 ├── backend/               BACKEND – blocked from the browser by .htaccess
 │   ├── config/            site settings (config.php); database.php is kept out of Git
-│   ├── includes/          shared logic, e.g. packages.php (search, filter, sort)
+│   ├── includes/          shared logic: packages.php, itinerary.php (rules), session.php (CSRF)
 │   ├── data/              sample package data used until MySQL is connected
-│   ├── handlers/          form processing: register, login, booking (to be built)
+│   ├── handlers/          form processing: itinerary.php; register, login, booking (to be built)
 │   ├── api/               Weather and Flight API integration (to be built)
 │   └── database/          bookeasy.sql schema and constraint tests
 ├── uploads/               package images uploaded by admins

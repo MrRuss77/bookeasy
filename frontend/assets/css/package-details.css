@@ -123,6 +123,13 @@
 }
 
 .link-button:hover { text-decoration: underline; }
+.link-button--icon { display: inline-flex; align-items: center; gap: 6px; }
+.link-button--icon .icon { width: 18px; height: 18px; }
+.details-card__links { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 20px; }
+
+.booking-card__customise { margin-top: 12px; }
+.booking-card__fixed { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 12px 0 0; color: var(--text-muted); font-size: 0.85rem; }
+.booking-card__fixed .icon { width: 16px; height: 16px; }
 
 /* ---------- Day-by-day itinerary (accordion) ---------- */
 .days { display: grid; gap: 16px; }

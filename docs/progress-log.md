@@ -33,7 +33,8 @@
 | Login page (Phase 2, Task 2) | ✅ Done (frontend) | `frontend/pages/login.php`, `assets/js/login.js` |
 | Forgot password page (Phase 2, Task 3) | ✅ Done (frontend) | `frontend/pages/forgot-password.php`, `assets/js/forgot-password.js` |
 | Tour packages listing (Phase 4) | ✅ Done | `frontend/pages/packages.php`, `backend/includes/packages.php`, `backend/data/sample-packages.php`, `assets/css/packages.css`, `assets/js/packages.js` |
-| Package details (Phase 5) | 🟡 Built – awaiting my review | `frontend/pages/package-details.php`, `backend/data/sample-package-details.php`, `assets/css/package-details.css`, `assets/js/package-details.js` |
+| Package details (Phase 5) | ✅ Done | `frontend/pages/package-details.php`, `backend/data/sample-package-details.php`, `assets/css/package-details.css`, `assets/js/package-details.js` |
+| Itinerary customisation (Phase 6) | 🟡 Built – awaiting my review | `frontend/pages/customise-itinerary.php`, `backend/includes/itinerary.php`, `backend/includes/session.php`, `backend/handlers/itinerary.php`, `assets/css/customise-itinerary.css`, `assets/js/customise-itinerary.js` |
 
 **What was built:**
 - Shared layout: `includes/header.php` (navbar) and `includes/footer.php`, so every page has the same menu and footer
@@ -137,6 +138,32 @@
 **Problem found and fixed:** when the travellers number was invalid (e.g. 30), the box was quietly reset to 2 while still marked as an error, which was confusing. Now it keeps what the user typed and shows "–" as the total until it is fixed.
 
 **Honest limitations:** Book Now does not create a booking yet. A valid form shows "Your choices are valid … nothing has been booked yet"; real bookings and payment come in Phase 8. Not built yet from the design: the "Customise Itinerary" button (Phase 6), the weather and flights boxes (external APIs, later), reviews (no reviews table yet), and the logged-in navbar (Phase 7/8). The gallery shows only the real photos we have for each place, instead of the design's "+8 photos".
+### Itinerary customisation (Phase 6)
+**Built:** `frontend/pages/customise-itinerary.php?id=N` from the Figma design: one column per day (with dates when a travel date was chosen), activity cards with time, description and location, a lock on fixed activities, "Unsaved changes" badge, Reset to original / Cancel / Save Itinerary, and a summary bar (days, activities, fixed, changes). Opened from the "Customise Itinerary" button on the details page.
+
+**Moving activities:** drag a card to another day, or use the "Day" menu on the card. The menu is the real form field; dragging just changes it. This means the page also works with the keyboard, on phones (where browser drag and drop does not work) and without JavaScript. Each day is always shown in time order.
+
+**Rules for allowed moves** (in `backend/includes/itinerary.php`, repeated in JavaScript for instant feedback):
+1. Fixed activities (transport, check-in, trek stages, departures) cannot move
+2. An activity can only move to a day spent in the same place (e.g. Phewa Lake boating cannot go to a Chitwan day)
+3. It must fit the free time that day (not before you arrive, not after you leave)
+4. Two activities on one day cannot start at the same time
+5. At most 5 activities per day
+6. Every day keeps at least one activity
+
+While dragging, allowed days are highlighted and blocked days fade; a blocked move explains why (e.g. "On Day 1 you are free from 15:00, but “Sarangkot sunrise” starts at 05:00."). Treks, the day trip and two short tours have no allowed moves, so their pages explain that the itinerary is fixed and the details page shows a lock note instead of the button.
+
+**Saving (honest):** Save sends the plan to PHP (`backend/handlers/itinerary.php`), which checks a CSRF token and every rule again, then stores it in the PHP session and redirects (Post/Redirect/Get). The page says it is saved *for this browser session*; Phase 8 will store it in `booking_activities` with the user's booking. Other visitors never see your plan (tested with two sessions).
+
+**Security:** new `backend/includes/session.php` starts sessions safely (HttpOnly and SameSite=Lax cookie, strict mode) and provides CSRF tokens compared with `hash_equals()`. Forms without a valid token are rejected. Tampered forms (unknown activity ids, missing activities, day 7 of a 3-day trip, "two" as a day) are rejected with a clear message.
+
+**Data:** every activity now has an id, a `fixed` flag and every day a `base` place and optional free-time window (added with a small script, documented at the top of the data file). These will become columns in Phase 8 (e.g. `activities.is_movable`).
+
+**Testing:** rule tests in PHP for every rule; every package's original plan passes the rules; 14 POST tests (no token, each rule, tampered values, valid save, reset, second session); browser tests of the menus, drag and drop (allowed/blocked highlighting, max 5 per day, time order, "Moved from Day 3" label), save, reload, reset and save again; checked at 1280px and 375px. Homepage, listing, details and login pages rechecked.
+
+**Problems found and fixed:**
+- A tampered day number was correctly refused, but the page then tried to draw that impossible day and showed a PHP warning. It now shows the last valid plan instead.
+- The "Unsaved changes" badge showed on page load because a CSS `display` rule overrode the `hidden` attribute. Added a global `[hidden] { display: none !important; }` rule, which protects every page.
 ### Project restructure: frontend / backend
 The project is now split into `frontend/` (pages, templates, CSS, JS, images) and `backend/` (config, form handlers, APIs, database SQL). Files were moved with `git mv` so their history is kept. The root `index.php` redirects to `frontend/index.php`, and `BASE_URL` is now `/bookeasy/frontend/`.
 

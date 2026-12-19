@@ -79,11 +79,26 @@ function getPackageDetails(int $id): ?array
     $allDetails = require __DIR__ . '/../data/sample-package-details.php';
     $details = $allDetails[$id] ?? [];
 
-    // Number the days (Day 1, Day 2 ...) in the order they are listed
+    // Number the days (Day 1, Day 2 ...) in the order they are listed, and give
+    // every activity an id. Sample ids are package id × 100 + a counter
+    // (package 1 → 101, 102 ...). PHASE 8: these become activities.activity_id.
     $days = [];
+    $counter = 0;
     foreach ($details['days'] ?? [] as $index => $day) {
         $day['day_number'] = $index + 1;
-        $day['activities'] = $day['activities'] ?? [];
+        $day['base']       = $day['base'] ?? $package['destination'];
+        $day['free_from']  = $day['free_from'] ?? null;
+        $day['free_until'] = $day['free_until'] ?? null;
+
+        $activities = [];
+        foreach ($day['activities'] ?? [] as $activity) {
+            $counter++;
+            $activity['id']           = $id * 100 + $counter;
+            $activity['fixed']        = !empty($activity['fixed']);
+            $activity['original_day'] = $day['day_number'];
+            $activities[] = $activity;
+        }
+        $day['activities'] = $activities;
         $days[] = $day;
     }
 

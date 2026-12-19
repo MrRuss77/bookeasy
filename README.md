@@ -35,6 +35,8 @@ bookeasy/
 │   └── assets/            css/, js/, images/
 ├── backend/               BACKEND – blocked from the browser by .htaccess
 │   ├── config/            site settings (config.php); database.php is kept out of Git
+│   ├── includes/          shared logic, e.g. packages.php (search, filter, sort)
+│   ├── data/              sample package data used until MySQL is connected
 │   ├── handlers/          form processing: register, login, booking (to be built)
 │   ├── api/               Weather and Flight API integration (to be built)
 │   └── database/          bookeasy.sql schema and constraint tests
@@ -48,6 +50,8 @@ bookeasy/
 | `frontend/includes/` | Frontend | Reusable page parts (header, footer, cards) and output helpers like `e()` |
 | `frontend/assets/` | Frontend | CSS, JavaScript (validation, menus) and images |
 | `backend/config/` | Backend | Settings and database connection |
+| `backend/includes/` | Backend | Shared logic used by several pages (e.g. package search and filters) |
+| `backend/data/` | Backend | Temporary sample data; replaced by MySQL queries in Phase 8 |
 | `backend/handlers/` | Backend | PHP that checks form data again and saves it to MySQL |
 | `backend/api/` | Backend | Calls to the external Weather and Flight APIs |
 | `backend/database/` | Backend | SQL schema and tests |

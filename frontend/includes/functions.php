@@ -19,10 +19,18 @@ function url(string $path = ''): string
     return BASE_URL . ltrim($path, '/');
 }
 
-/** Build a path to a file in /assets, e.g. asset('css/style.css') */
+/**
+ * Build a path to a file in /assets, e.g. asset('css/style.css')
+ * → /bookeasy/frontend/assets/css/style.css?v=1734600000
+ * The ?v= number is the time the file last changed, so browsers download
+ * the new version after every edit instead of using an old cached copy.
+ */
 function asset(string $path): string
 {
-    return url('assets/' . ltrim($path, '/'));
+    $path = ltrim($path, '/');
+    $file = __DIR__ . '/../assets/' . $path;
+    $version = is_file($file) ? '?v=' . filemtime($file) : '';
+    return url('assets/' . $path) . $version;
 }
 
 /** Show a price in Nepali rupees, e.g. 15000 -> "Rs 15,000" */

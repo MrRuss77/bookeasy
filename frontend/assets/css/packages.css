@@ -1,0 +1,182 @@
+/* =============================================================
+   Book Easy – tour package listing page only
+   Shared parts (page header, chips, pagination, package card)
+   are in style.css.
+   ============================================================= */
+
+/* ---------- Search box in the page header ---------- */
+.header-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 520px;
+    padding: 6px 6px 6px 16px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+    box-shadow: var(--shadow-sm);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.header-search:focus-within { border-color: var(--sky); box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.2); }
+.header-search > .icon { color: var(--text-muted); }
+
+.header-search input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 0;
+    border: none;
+    background: transparent;
+    outline: none;
+}
+
+/* ---------- Two-column layout: filters + results ---------- */
+.listing { padding-top: 40px; }
+
+.listing__layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    align-items: start;
+    gap: 32px;
+}
+
+/* ---------- Filters sidebar ---------- */
+.filters {
+    position: sticky;
+    top: calc(var(--nav-height) + 16px);
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--white);
+}
+
+.filters__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.filters__title { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.15rem; font-weight: 600; }
+.filters__clear { color: var(--sky); font-size: 0.9rem; font-weight: 600; }
+.filters__clear:hover { text-decoration: underline; }
+
+/* A <legend> sits above the fieldset's padding, so the space above
+   each group is a margin instead of padding-top */
+.filter-group {
+    margin: 20px 0 0;
+    padding: 0 0 20px;
+    border: none;
+    border-bottom: 1px solid var(--border);
+}
+
+.filter-group__title {
+    margin-bottom: 12px;
+    padding: 0;
+    color: var(--navy);
+    font-size: 0.95rem;
+    font-weight: 600;
+}
+
+.filter-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.filter-option input {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: var(--navy);
+    cursor: pointer;
+}
+
+.filter-option__label { flex: 1; }
+.filter-option__count { color: var(--text-muted); font-size: 0.8rem; }
+
+.price-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.filter-label { display: block; margin-bottom: 4px; color: var(--text-muted); font-size: 0.75rem; }
+.price-inputs .form-control { padding: 10px 12px; }
+
+.filters .btn--block { margin-top: 20px; }
+
+/* ---------- Results toolbar ---------- */
+.results-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    margin-bottom: 24px;
+}
+
+.results-toolbar__count { margin: 0; color: var(--text-muted); font-size: 0.9rem; }
+
+.sort {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto; /* pushes the sort box to the right */
+    padding: 4px 4px 4px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--white);
+    font-size: 0.9rem;
+}
+
+.sort label { color: var(--text-muted); }
+
+.sort__select {
+    padding: 6px 8px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--navy);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+/* Only shown on small screens */
+.filters-toggle { display: none; }
+
+.listing__errors { align-items: flex-start; margin-bottom: 20px; }
+.listing__errors ul { margin: 4px 0 0; padding-left: 18px; list-style: disc; }
+
+.listing__note {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: -8px 0 20px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+.listing__note .icon { width: 16px; height: 16px; color: var(--sky); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1024px) {
+    .page-header__inner { flex-direction: column; align-items: stretch; }
+    .header-search { max-width: none; }
+    .listing__layout { grid-template-columns: 240px 1fr; gap: 24px; }
+}
+
+@media (max-width: 900px) {
+    .listing__layout { grid-template-columns: 1fr; }
+    .filters { position: static; }
+    .filters-toggle { display: inline-flex; }
+
+    /* With JavaScript the filters start closed on small screens and open with the button.
+       Without JavaScript (no .js class) they simply stay visible. */
+    .js .filters:not(.is-open) { display: none; }
+}
+
+@media (max-width: 640px) {
+    .page-header { padding: 32px 0; }
+    .sort { margin-left: 0; width: 100%; }
+    .sort__select { flex: 1; }
+}

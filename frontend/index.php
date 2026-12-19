@@ -11,37 +11,22 @@ $activePage  = 'home';                   // highlights "Home" in the menu
 $pageScripts = ['validation', 'home'];   // loads assets/js/validation.js then home.js
 
 /* -------------------------------------------------------------
-   SAMPLE DATA (Phase 1 – frontend only)
-   In the backend phase these arrays will be replaced by MySQL queries,
-   e.g. SELECT * FROM tour_packages WHERE status = 'active' LIMIT 3.
-   The keys already match the database column names to make that easy.
+   PACKAGE DATA comes from the backend (backend/includes/packages.php),
+   the same place the Tour Packages page uses, so counts always match.
+   In Phase 8 those functions will read from MySQL.
    ------------------------------------------------------------- */
-$searchDestinations = ['Pokhara', 'Chitwan', 'Kathmandu', 'Everest Region', 'Lumbini', 'Mustang'];
+require __DIR__ . '/../backend/includes/packages.php';
 
-$popularDestinations = [
-    ['name' => 'Pokhara',        'image' => 'pokhara.jpg',   'packages' => 18],
-    ['name' => 'Chitwan',        'image' => 'chitwan.jpg',   'packages' => 9],
-    ['name' => 'Kathmandu',      'image' => 'kathmandu.jpg', 'packages' => 14],
-    ['name' => 'Everest Region', 'image' => 'everest.jpg',   'packages' => 7],
-];
+$destinationCounts  = getDestinationCounts();       // ['Pokhara' => 3, ...]
+$searchDestinations = array_keys($destinationCounts);
+$featuredPackages   = getFeaturedPackages(3);
+$totalPackages      = count(getActivePackages());
 
-$featuredPackages = [
-    [
-        'id' => 1, 'title' => 'Pokhara Lakeside Getaway', 'destination' => 'Pokhara', 'image' => 'pokhara.jpg',
-        'description' => 'Boating on Phewa Lake, Sarangkot sunrise and the World Peace Pagoda.',
-        'duration_days' => 3, 'max_people' => 20, 'price' => 15000, 'rating' => 4.8,
-    ],
-    [
-        'id' => 2, 'title' => 'Chitwan Jungle Safari', 'destination' => 'Chitwan', 'image' => 'chitwan.jpg',
-        'description' => 'Jeep safari, canoe ride on the Rapti River and Tharu cultural evening.',
-        'duration_days' => 2, 'max_people' => 20, 'price' => 12000, 'rating' => 4.7,
-    ],
-    [
-        'id' => 3, 'title' => 'Everest Base Camp Trek', 'destination' => 'Solukhumbu', 'image' => 'everest.jpg',
-        'description' => 'The classic Himalayan trek through Namche Bazaar to the foot of Everest.',
-        'duration_days' => 12, 'max_people' => 20, 'price' => 95000, 'rating' => 4.9,
-    ],
-];
+// The four destinations shown as photo cards (photo files are part of the design)
+$popularDestinations = [];
+foreach (['Pokhara' => 'pokhara.jpg', 'Chitwan' => 'chitwan.jpg', 'Kathmandu' => 'kathmandu.jpg', 'Everest Region' => 'everest.jpg'] as $name => $image) {
+    $popularDestinations[] = ['name' => $name, 'image' => $image, 'packages' => $destinationCounts[$name] ?? 0];
+}
 
 $steps = [
     ['icon' => 'box',         'title' => 'Choose a package',        'text' => 'Browse tour packages by destination, budget and trip length.'],
@@ -133,7 +118,7 @@ require __DIR__ . '/includes/header.php';
 
             <ul class="hero__stats">
                 <li><strong>4.9/5</strong> <span>from 2,000+ travellers</span></li>
-                <li><strong>120+</strong> <span>tour packages</span></li>
+                <li><strong><?= $totalPackages ?></strong> <span>tour packages</span></li>
                 <li><strong>100%</strong> <span>secure payments</span></li>
             </ul>
         </div>
@@ -159,7 +144,7 @@ require __DIR__ . '/includes/header.php';
                                  width="300" height="360" loading="lazy">
                             <span class="destination-card__info">
                                 <span class="destination-card__name"><?= e($place['name']) ?></span>
-                                <span class="destination-card__count"><?= (int) $place['packages'] ?> packages</span>
+                                <span class="destination-card__count"><?= (int) $place['packages'] ?> <?= $place['packages'] === 1 ? 'package' : 'packages' ?></span>
                             </span>
                         </a>
                     </li>

@@ -4,6 +4,11 @@
  *  2. Navbar shadow when the page is scrolled
  *  3. Show/hide password buttons (register, login, profile…)
  */
+
+// Tell the CSS that JavaScript is running (used e.g. to collapse the
+// filters on small screens only when the "Filters" button can open them)
+document.documentElement.classList.add('js');
+
 document.addEventListener('DOMContentLoaded', () => {
     setUpMobileMenu();
     setUpHeaderShadow();

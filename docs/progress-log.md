@@ -31,7 +31,8 @@
 | Homepage (Task 1) | ✅ Done | Navbar, hero + search, popular destinations, featured packages, how it works, why choose us, testimonials, call to action, footer |
 | Registration page (Phase 2, Task 1) | ✅ Done (frontend) | `frontend/pages/register.php`, `assets/css/auth.css`, `assets/js/register.js` |
 | Login page (Phase 2, Task 2) | ✅ Done (frontend) | `frontend/pages/login.php`, `assets/js/login.js` |
-| Forgot password page (Phase 2, Task 3) | 🟡 Built – awaiting my review | `frontend/pages/forgot-password.php`, `assets/js/forgot-password.js` |
+| Forgot password page (Phase 2, Task 3) | ✅ Done (frontend) | `frontend/pages/forgot-password.php`, `assets/js/forgot-password.js` |
+| Tour packages listing (Phase 4) | 🟡 Built – awaiting my review | `frontend/pages/packages.php`, `backend/includes/packages.php`, `backend/data/sample-packages.php`, `assets/css/packages.css`, `assets/js/packages.js` |
 
 **What was built:**
 - Shared layout: `includes/header.php` (navbar) and `includes/footer.php`, so every page has the same menu and footer
@@ -93,6 +94,29 @@
 - A `password_resets` table storing a *hashed* random token with a 30-minute expiry
 - An email with a one-time reset link, and a new `reset-password.php` page to choose the new password
 - The same reply for every email ("If an account exists for this email, we've sent a reset link") so the page cannot be used to discover who has an account
+### Tour packages listing (Phase 4)
+**Built:** `frontend/pages/packages.php` from the Figma listing design: breadcrumb, title with the number of packages found, search box, filters sidebar (destination with counts, price range, duration), active filter "chips" that can each be removed, sort menu, package cards (destination, photo, price, duration, rating, group size) with "View Details" links to `package-details.php?id=…`, and page numbers (6 per page).
+
+**How it is organised (frontend / backend):**
+- `backend/data/sample-packages.php`: 13 sample packages with the same keys as the `tour_packages` table (one is `inactive`, to test that hidden packages never appear)
+- `backend/includes/packages.php`: all the logic (read and check the filters, filter, sort, split into pages). In Phase 8 only `getActivePackages()` changes to a PDO query.
+- The homepage now uses the same functions, so its featured packages, destination counts and "tour packages" figure always match the listing page.
+
+**Server-side checks (PHP), because anyone can type anything into a URL:**
+- Destinations are kept only if they really exist; sort and duration must be one of the known options
+- Prices and travellers must be whole numbers in range; minimum price cannot be more than maximum
+- Travel date must be a real date (2027-02-30 is rejected) and not in the past
+- Search text is limited to 100 characters and always escaped when shown (tested with a `<script>` tag)
+- Invalid values are ignored and the page says which filters were ignored, instead of crashing or showing wrong results
+
+**JavaScript (`packages.js`) only adds conveniences, the page works without it:** price check before submitting, sort applies immediately, empty fields are left out of the URL, and a "Filters" button opens the filters on phones.
+
+**Also improved:** `asset()` now adds `?v=<file time>` to CSS/JS links, so browsers always load the latest version after a change (an old cached stylesheet hid a fix during testing).
+
+**Testing:** 23 URL tests (each filter, combinations, page 2, page 99, fake destination, min > max, letters in price, 99 travellers, past and impossible dates, script tag, fake sort value, array tricks, inactive package); browser tests of the price check, sort, chip removal, pagination, and the homepage search hand-off (`destination`, `travel_date`, `travellers`); checked at 1440px and 375px with no sideways scrolling and no console errors. Homepage, register, login and forgot password rechecked.
+
+**Honest limitations:** package data is sample data until Phase 8 (MySQL). "View Details" links point to the package details page, which is built in Phase 5. The bookmark icon in the Figma design was left out until saving is connected to the database, so it does not pretend to work.
+
 ### Project restructure: frontend / backend
 The project is now split into `frontend/` (pages, templates, CSS, JS, images) and `backend/` (config, form handlers, APIs, database SQL). Files were moved with `git mv` so their history is kept. The root `index.php` redirects to `frontend/index.php`, and `BASE_URL` is now `/bookeasy/frontend/`.
 

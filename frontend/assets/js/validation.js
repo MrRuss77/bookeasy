@@ -101,6 +101,45 @@ function isTodayOrLater(value) {
     return value >= todayAsInputValue();
 }
 
+/* ---------- Ready-made field checks (register and profile forms) ---------- */
+/* Each returns an error message, or '' when the value is fine.
+   The same rules are checked again in PHP (backend/includes/account.php). */
+
+function checkFullName(value) {
+    const name = value.trim();
+    if (isBlank(name)) return 'Please enter your full name.';
+    if (name.length < 2) return 'Name must be at least 2 characters.';
+    if (!isValidName(name)) return 'Use letters, spaces, hyphens (-) or apostrophes (\') only.';
+    return '';
+}
+
+function checkEmail(value) {
+    if (isBlank(value)) return 'Please enter your email address.';
+    if (!isValidEmail(value)) return 'Enter a valid email, e.g. name@example.com.';
+    return '';
+}
+
+/**
+ * Optional phone number, checked against the format of the selected country.
+ * The <select> options carry data-pattern / data-rule (set by PHP from PHONE_FORMATS).
+ * Spaces and dashes are ignored, so "98 1234-5678" counts as "9812345678".
+ */
+function checkPhone(value, countrySelect) {
+    const digits = value.replace(/[\s-]/g, '');
+    if (digits === '') return ''; // optional field
+    const option = countrySelect.options[countrySelect.selectedIndex];
+    if (!/^\d+$/.test(digits)) return 'Phone number can contain digits only.';
+    if (!new RegExp(option.dataset.pattern).test(digits)) return `For ${countrySelect.value}: ${option.dataset.rule}.`;
+    return '';
+}
+
+/** Show the selected country's example and rule next to the phone field. */
+function updatePhoneHint(countrySelect, phoneInput, hintElement) {
+    const option = countrySelect.options[countrySelect.selectedIndex];
+    phoneInput.placeholder = option.dataset.example;
+    hintElement.textContent = option.dataset.rule;
+}
+
 /* ---------- Connecting checks to a form ---------- */
 
 /**

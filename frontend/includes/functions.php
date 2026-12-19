@@ -40,6 +40,16 @@ function formatPrice($amount): string
 }
 
 /**
+ * A coloured status label, e.g. statusBadge('confirmed', 'Confirmed').
+ * The colour comes from the CSS class status-badge--confirmed (style.css).
+ */
+function statusBadge(string $status, string $label): string
+{
+    $class = preg_replace('/[^a-z]/', '', $status); // only letters in the class name
+    return '<span class="status-badge status-badge--' . $class . '">' . e($label) . '</span>';
+}
+
+/**
  * The eye button that shows or hides a password (used on register and login).
  * aria-pressed tells screen readers whether the password is currently visible.
  */
@@ -92,6 +102,12 @@ function icon(string $name, string $class = 'icon'): string
         'lock'         => '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
         'grip'         => '<circle cx="9" cy="6" r="1" fill="currentColor"/><circle cx="15" cy="6" r="1" fill="currentColor"/><circle cx="9" cy="12" r="1" fill="currentColor"/><circle cx="15" cy="12" r="1" fill="currentColor"/><circle cx="9" cy="18" r="1" fill="currentColor"/><circle cx="15" cy="18" r="1" fill="currentColor"/>',
         'reset'        => '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+        'grid'         => '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+        'user'         => '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/>',
+        'map'          => '<path d="m9 4-6 3v13l6-3 6 3 6-3V4l-6 3-6-3Z"/><path d="M9 4v13M15 7v13"/>',
+        'headphones'   => '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1v-6h3v4ZM3 19a2 2 0 0 0 2 2h1v-6H3v4Z"/>',
+        'chevron-right' => '<path d="m9 6 6 6-6 6"/>',
+        'info'         => '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
     ];
 
     $paths = $icons[$name] ?? '';

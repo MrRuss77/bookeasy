@@ -687,6 +687,32 @@ a.pagination__link:hover { border-color: var(--navy); }
 .empty-state__title { font-size: 1.25rem; font-weight: 600; }
 .empty-state p { max-width: 420px; margin: 0 auto 20px; color: var(--text-muted); }
 
+/* Booking and payment status labels (account pages, later admin pages).
+   Made with statusBadge() in functions.php. A dot plus the word, so the
+   status never depends on colour alone. */
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--bg-alt);
+    color: var(--text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+.status-badge--confirmed,
+.status-badge--paid      { background: var(--success-light); color: var(--success); }
+.status-badge--pending   { background: #FFF7ED; color: #C2410C; }
+.status-badge--failed,
+.status-badge--cancelled { background: var(--error-light); color: var(--error); }
+.status-badge--completed { background: #EEF2FF; color: var(--navy); }
+.status-badge--refunded  { background: #F1F5F9; color: #475569; }
+
 /* ---------- 9. Footer ---------- */
 .site-footer {
     padding: 72px 0 24px;

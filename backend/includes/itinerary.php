@@ -221,11 +221,16 @@ function readPlanFromForm($submitted): array
  * inside a transaction, for the logged-in user's booking.
  */
 
+/*
+ * In the session each saved itinerary is stored as
+ *   $_SESSION['itineraries'][package id] = ['plan' => [...], 'saved_at' => timestamp]
+ */
+
 /** The plan saved earlier in this session, or null. */
 function getSavedPlan(array $package): ?array
 {
     startSecureSession();
-    $saved = $_SESSION['itineraries'][$package['id']] ?? null;
+    $saved = $_SESSION['itineraries'][$package['id']]['plan'] ?? null;
     // Only use it if it still matches the package and follows the rules
     if (!is_array($saved) || validatePlan($package, $saved)) {
         return null;
@@ -236,7 +241,30 @@ function getSavedPlan(array $package): ?array
 function savePlan(array $package, array $plan): void
 {
     startSecureSession();
-    $_SESSION['itineraries'][$package['id']] = $plan;
+    $_SESSION['itineraries'][$package['id']] = ['plan' => $plan, 'saved_at' => time()];
+}
+
+/**
+ * Every itinerary saved in this session, newest first, for the dashboard:
+ * [['package' => ..., 'changes' => 2, 'saved_at' => timestamp], ...]
+ */
+function getSavedItineraries(): array
+{
+    startSecureSession();
+    $list = [];
+    foreach ($_SESSION['itineraries'] ?? [] as $packageId => $entry) {
+        $package = getPackageDetails((int) $packageId);
+        if ($package === null || getSavedPlan($package) === null) {
+            continue; // package removed, or the plan no longer fits it
+        }
+        $list[] = [
+            'package'  => $package,
+            'changes'  => countPlanChanges($package, $entry['plan']),
+            'saved_at' => (int) ($entry['saved_at'] ?? time()),
+        ];
+    }
+    usort($list, fn($a, $b) => $b['saved_at'] <=> $a['saved_at']);
+    return $list;
 }
 
 function deleteSavedPlan(array $package): void

@@ -20,25 +20,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /* ---------- Phone format follows the selected country ---------- */
 
-    // The format comes from data- attributes on the selected <option> (set by PHP)
-    function selectedPhoneFormat() {
-        const option = countryCode.options[countryCode.selectedIndex];
-        return {
-            pattern: new RegExp(option.dataset.pattern),
-            example: option.dataset.example,
-            rule: option.dataset.rule,
-        };
-    }
-
-    // Remove spaces and dashes so "98 1234-5678" is accepted as "9812345678"
-    function phoneDigits() {
-        return phone.value.replace(/[\s-]/g, '');
-    }
-
+    // checkPhone() and updatePhoneHint() are shared helpers in validation.js
     function updatePhoneFormat() {
-        const format = selectedPhoneFormat();
-        phone.placeholder = format.example;
-        phoneHint.textContent = format.rule;
+        updatePhoneHint(countryCode, phone, phoneHint);
         if (!isBlank(phone.value)) validateField(phone); // re-check for the new country
     }
 
@@ -54,34 +38,9 @@ document.addEventListener('DOMContentLoaded', () => {
     /* ---------- The rules for each field ---------- */
 
     const { validateAll, validateField } = setUpValidation([
-        {
-            input: fullName,
-            check: (value) => {
-                const name = value.trim();
-                if (isBlank(name)) return 'Please enter your full name.';
-                if (name.length < 2) return 'Name must be at least 2 characters.';
-                if (!isValidName(name)) return 'Use letters, spaces, hyphens (-) or apostrophes (\') only.';
-                return '';
-            },
-        },
-        {
-            input: email,
-            check: (value) => {
-                if (isBlank(value)) return 'Please enter your email address.';
-                if (!isValidEmail(value)) return 'Enter a valid email, e.g. name@example.com.';
-                return '';
-            },
-        },
-        {
-            input: phone,
-            check: (value) => {
-                if (isBlank(value)) return ''; // optional field
-                const format = selectedPhoneFormat();
-                if (!/^\d+$/.test(phoneDigits())) return 'Phone number can contain digits only.';
-                if (!format.pattern.test(phoneDigits())) return `For ${countryCode.value}: ${format.rule}.`;
-                return '';
-            },
-        },
+        { input: fullName, check: checkFullName },
+        { input: email, check: checkEmail },
+        { input: phone, check: (value) => checkPhone(value, countryCode) },
         {
             input: password,
             check: (value) => {

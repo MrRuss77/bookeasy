@@ -34,7 +34,8 @@
 | Forgot password page (Phase 2, Task 3) | ✅ Done (frontend) | `frontend/pages/forgot-password.php`, `assets/js/forgot-password.js` |
 | Tour packages listing (Phase 4) | ✅ Done | `frontend/pages/packages.php`, `backend/includes/packages.php`, `backend/data/sample-packages.php`, `assets/css/packages.css`, `assets/js/packages.js` |
 | Package details (Phase 5) | ✅ Done | `frontend/pages/package-details.php`, `backend/data/sample-package-details.php`, `assets/css/package-details.css`, `assets/js/package-details.js` |
-| Itinerary customisation (Phase 6) | 🟡 Built – awaiting my review | `frontend/pages/customise-itinerary.php`, `backend/includes/itinerary.php`, `backend/includes/session.php`, `backend/handlers/itinerary.php`, `assets/css/customise-itinerary.css`, `assets/js/customise-itinerary.js` |
+| Itinerary customisation (Phase 6) | ✅ Done | `frontend/pages/customise-itinerary.php`, `backend/includes/itinerary.php`, `backend/includes/session.php`, `backend/handlers/itinerary.php`, `assets/css/customise-itinerary.css`, `assets/js/customise-itinerary.js` |
+| User dashboard (Phase 7) | 🟡 Built – awaiting my review | `frontend/pages/dashboard.php`, `bookings.php`, `booking.php`, `profile.php`, `includes/account-layout-*.php`, `bookings-table.php`, `payments-table.php`, `backend/includes/account.php`, `backend/handlers/profile.php`, `backend/data/sample-account.php`, `assets/css/account.css`, `assets/js/profile.js` |
 
 **What was built:**
 - Shared layout: `includes/header.php` (navbar) and `includes/footer.php`, so every page has the same menu and footer
@@ -138,6 +139,24 @@
 **Problem found and fixed:** when the travellers number was invalid (e.g. 30), the box was quietly reset to 2 while still marked as an error, which was confusing. Now it keeps what the user typed and shows "–" as the total until it is fixed.
 
 **Honest limitations:** Book Now does not create a booking yet. A valid form shows "Your choices are valid … nothing has been booked yet"; real bookings and payment come in Phase 8. Not built yet from the design: the "Customise Itinerary" button (Phase 6), the weather and flights boxes (external APIs, later), reviews (no reviews table yet), and the logged-in navbar (Phase 7/8). The gallery shows only the real photos we have for each place, instead of the design's "+8 photos".
+### User dashboard (Phase 7)
+**Built** from the Figma design, with a shared sidebar menu (Dashboard, My Bookings, Saved Itineraries, Payment History, Profile):
+- **Dashboard** (`pages/dashboard.php`): welcome, profile card, numbers (upcoming trips, bookings, saved itineraries), next-trip banner with a countdown, upcoming trips (View Itinerary / Customise), recent bookings, payment history and saved itineraries.
+- **My Bookings** (`pages/bookings.php`): every booking, filter tabs (All, Upcoming, Pending, Completed, Cancelled) with counts, and what each status means. Tabs are plain links, so they work without JavaScript and can be bookmarked.
+- **Booking details** (`pages/booking.php?ref=BE-2026-00012`): trip dates, travellers, total, status explained, countdown, its payments. Customise is offered only for upcoming trips. Unknown or badly formatted references show "Booking not found" (404).
+- **Profile** (`pages/profile.php`): edit name, email and phone. Checked in JavaScript and again in PHP (CSRF token, same rules as registration, phone format per country). Saved with Post/Redirect/Get.
+
+**Honest about what is real:** login and bookings do not exist until Phase 8, so the account, bookings and payments are sample data (`backend/data/sample-account.php`), and every account page shows a "Preview with sample data" notice saying nothing was booked or paid. **Real now:** the saved itineraries list (from Phase 6, with how long ago each was saved and how many changes) and profile edits (kept for the browser session). In Phase 8 the functions in `backend/includes/account.php` switch to prepared statements with `WHERE user_id = ?`, so a user only sees their own bookings; the pages do not change.
+
+**Reusable parts:** `statusBadge()` (coloured status labels with a dot, so status never depends on colour alone; will be reused on admin pages), the bookings and payments tables, and the account layout. The register form's name, email and phone checks moved into `validation.js` so the register and profile forms share one copy.
+
+**Testing:** all pages 200 with no PHP errors; filters and counts; booking 404s (unknown ref, `abc`, missing); 9 profile POST tests (no token, empty name, digits in name, script tag in name, bad email, wrong Nepal phone, letters in phone, fake country code, valid save); the saved profile shows on the dashboard and other visitors still see the original; browser tests of the JS checks (blocks submit, focuses the first problem, country change updates the hint); register form rechecked after the shared-check change; layout checked at 1440, 1280, 1024 and 375px; backend files return 403.
+
+**Problems found and fixed:**
+- The payment table was cut off beside Saved Itineraries at 1280px. The dashboard now leaves out the Transaction column (like the design) and stacks the two boxes on screens up to 1280px.
+- The main area grew wider than the screen because a grid column sized itself to its widest content. Fixed with `minmax(0, 1fr)`.
+- On phones the page was 891px wide. Two causes: the scrolling menu bar would not shrink (fixed with `min-width: 0`), and the hidden "Actions" table heading (screen-reader only, absolutely positioned) escaped its scrolling box (fixed with `position: relative` on the table wrapper).
+- The "Please fix the highlighted fields" box stayed after the fields were fixed; it now disappears.
 ### Itinerary customisation (Phase 6)
 **Built:** `frontend/pages/customise-itinerary.php?id=N` from the Figma design: one column per day (with dates when a travel date was chosen), activity cards with time, description and location, a lock on fixed activities, "Unsaved changes" badge, Reset to original / Cancel / Save Itinerary, and a summary bar (days, activities, fixed, changes). Opened from the "Customise Itinerary" button on the details page.
 

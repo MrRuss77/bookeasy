@@ -32,7 +32,8 @@
 | Registration page (Phase 2, Task 1) | ✅ Done (frontend) | `frontend/pages/register.php`, `assets/css/auth.css`, `assets/js/register.js` |
 | Login page (Phase 2, Task 2) | ✅ Done (frontend) | `frontend/pages/login.php`, `assets/js/login.js` |
 | Forgot password page (Phase 2, Task 3) | ✅ Done (frontend) | `frontend/pages/forgot-password.php`, `assets/js/forgot-password.js` |
-| Tour packages listing (Phase 4) | 🟡 Built – awaiting my review | `frontend/pages/packages.php`, `backend/includes/packages.php`, `backend/data/sample-packages.php`, `assets/css/packages.css`, `assets/js/packages.js` |
+| Tour packages listing (Phase 4) | ✅ Done | `frontend/pages/packages.php`, `backend/includes/packages.php`, `backend/data/sample-packages.php`, `assets/css/packages.css`, `assets/js/packages.js` |
+| Package details (Phase 5) | 🟡 Built – awaiting my review | `frontend/pages/package-details.php`, `backend/data/sample-package-details.php`, `assets/css/package-details.css`, `assets/js/package-details.js` |
 
 **What was built:**
 - Shared layout: `includes/header.php` (navbar) and `includes/footer.php`, so every page has the same menu and footer
@@ -117,6 +118,25 @@
 
 **Honest limitations:** package data is sample data until Phase 8 (MySQL). "View Details" links point to the package details page, which is built in Phase 5. The bookmark icon in the Figma design was left out until saving is connected to the database, so it does not pretend to work.
 
+### Package details (Phase 5)
+**Built:** `frontend/pages/package-details.php?id=N` from the Figma design: breadcrumb, photo gallery (click a thumbnail to change the big photo), title with destination, "3 Days / 2 Nights", group size and rating, section links, overview, day-by-day itinerary, what's included / not included, and a booking card with travel date, − / + travellers and a live total price.
+
+**Itinerary:** every day is a `<details>` box (opens and closes without JavaScript, Day 1 starts open) with each activity's start time, name, description and location on a timeline. "Expand all / Collapse all" is added by JavaScript. All 12 packages have a full plan whose number of days matches the package length (checked by a script: 3/3, 12/12, 10/10 …).
+
+**Data:** `backend/data/sample-package-details.php` uses the same fields as the `itinerary_days` and `activities` tables (title, description, start_time, location; day_number and sort_order come from the order). In Phase 8, `getPackageDetails()` will read these with prepared statements.
+
+**Server-side checks (PHP):**
+- The id must be a positive whole number of an *active* package; anything else (missing, 999, inactive, `abc`, `-1`, `1.5`, `1 OR 1=1`, arrays) shows a "Package not found" page with a real **404** status
+- Book Now sends the form back to the page; PHP checks the date (real, not in the past, at most one year ahead) and travellers (1 to that package's maximum, e.g. 10 for paragliding) and works out the total itself, never trusting a price from the browser
+- Everything shown is escaped (tested with a script tag in the date and travellers)
+
+**Connected to Phase 4:** the listing's "View Details" links carry the travel date and travellers from the search, so the booking card arrives pre-filled. The travel-date rule now lives in one function, `checkTravelDate()`, used by both pages.
+
+**Testing:** 20 URL tests (above), each package's day count, gallery buttons, expand/collapse, − / + limits (stops at 1 and at the maximum), live total, empty and invalid submits blocked in the browser, a valid submit checked again by PHP, hand-off from the listing, 404 page. Checked at 1280px and 375px (on mobile the booking card moves under the title), no sideways scrolling. Homepage, listing and login pages rechecked.
+
+**Problem found and fixed:** when the travellers number was invalid (e.g. 30), the box was quietly reset to 2 while still marked as an error, which was confusing. Now it keeps what the user typed and shows "–" as the total until it is fixed.
+
+**Honest limitations:** Book Now does not create a booking yet. A valid form shows "Your choices are valid … nothing has been booked yet"; real bookings and payment come in Phase 8. Not built yet from the design: the "Customise Itinerary" button (Phase 6), the weather and flights boxes (external APIs, later), reviews (no reviews table yet), and the logged-in navbar (Phase 7/8). The gallery shows only the real photos we have for each place, instead of the design's "+8 photos".
 ### Project restructure: frontend / backend
 The project is now split into `frontend/` (pages, templates, CSS, JS, images) and `backend/` (config, form handlers, APIs, database SQL). Files were moved with `git mv` so their history is kept. The root `index.php` redirects to `frontend/index.php`, and `BASE_URL` is now `/bookeasy/frontend/`.
 

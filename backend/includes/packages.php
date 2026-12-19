@@ -47,6 +47,118 @@ function getActivePackages(): array
     return $packages;
 }
 
+/**
+ * One active package by its id, or null if there is no such (active) package.
+ * PHASE 8: SELECT * FROM tour_packages WHERE package_id = ? AND status = 'active'
+ *          (a prepared statement, so the id can never change the SQL)
+ */
+function getPackageById(int $id): ?array
+{
+    foreach (getActivePackages() as $package) {
+        if ($package['id'] === $id) {
+            return $package;
+        }
+    }
+    return null;
+}
+
+/**
+ * A package with everything the details page needs:
+ * overview, gallery, included / not included and the day-by-day itinerary.
+ * Returns null when the package does not exist or is inactive.
+ */
+function getPackageDetails(int $id): ?array
+{
+    $package = getPackageById($id);
+    if ($package === null) {
+        return null;
+    }
+
+    // PHASE 8: SELECT ... FROM itinerary_days WHERE package_id = ? ORDER BY day_number
+    //          SELECT ... FROM activities WHERE day_id = ? ORDER BY sort_order, start_time
+    $allDetails = require __DIR__ . '/../data/sample-package-details.php';
+    $details = $allDetails[$id] ?? [];
+
+    // Number the days (Day 1, Day 2 ...) in the order they are listed
+    $days = [];
+    foreach ($details['days'] ?? [] as $index => $day) {
+        $day['day_number'] = $index + 1;
+        $day['activities'] = $day['activities'] ?? [];
+        $days[] = $day;
+    }
+
+    return $package + [
+        'overview'     => $details['overview'] ?? $package['description'],
+        'gallery'      => $details['gallery'] ?? [],
+        'included'     => $details['included'] ?? [],
+        'not_included' => $details['not_included'] ?? [],
+        'days'         => $days,
+    ];
+}
+
+/** Read a package id from the URL. Returns a positive whole number, or null. */
+function readPackageId($value): ?int
+{
+    $id = readWholeNumber(is_string($value) ? $value : '', 1, PHP_INT_MAX);
+    return is_int($id) ? $id : null;
+}
+
+/**
+ * Read and check the booking card values (travel date and travellers) for one package.
+ * Travellers must be from 1 to the package's maximum group size.
+ * $isSubmitted is true when the user pressed "Book Now"; then the date is required.
+ *
+ * Returns ['travel_date' => ..., 'travellers' => ..., 'errors' => [field => message]].
+ */
+function readBookingSelection(array $query, array $package, bool $isSubmitted): array
+{
+    $errors = [];
+
+    $travelDate = is_string($query['travel_date'] ?? null) ? trim($query['travel_date']) : '';
+    if ($travelDate === '') {
+        if ($isSubmitted) {
+            $errors['travel_date'] = 'Choose your travel date.';
+        }
+    } else {
+        $dateError = checkTravelDate($travelDate);
+        if ($dateError !== '') {
+            $errors['travel_date'] = $dateError;
+            $travelDate = '';
+        }
+    }
+
+    $maxPeople     = (int) $package['max_people'];
+    $travellersRaw = is_string($query['travellers'] ?? null) ? mb_substr(trim($query['travellers']), 0, 10) : '';
+    $travellers    = readWholeNumber($travellersRaw, 1, $maxPeople);
+
+    if ($travellers === false) {
+        // Keep what the user typed in the box so they can see and fix it.
+        // 'travellers' is null, so no total price is shown until it is fixed.
+        $errors['travellers'] = 'Travellers must be a whole number from 1 to ' . $maxPeople . '.';
+        $travellers = null;
+    } elseif ($travellers === null) {
+        $travellers    = min(2, $maxPeople); // sensible starting value, as in the design
+        $travellersRaw = (string) $travellers;
+    }
+
+    return [
+        'travel_date'     => $travelDate,
+        'travellers'      => $travellers,      // a valid number, or null
+        'travellers_text' => $travellersRaw,   // what goes back into the input box
+        'errors'          => $errors,
+    ];
+}
+
+/** "3 Days / 2 Nights", or "1 Day" for a day trip. */
+function formatDuration(int $days): string
+{
+    if ($days === 1) {
+        return '1 Day';
+    }
+    $nights = $days - 1;
+    return $days . ' Days / ' . $nights . ' ' . ($nights === 1 ? 'Night' : 'Nights');
+}
+
 /** Packages marked as featured, for the homepage. */
 function getFeaturedPackages(int $limit = 3): array
 {
@@ -81,6 +193,28 @@ function readWholeNumber($value, int $min, int $max)
     }
     $number = (int) $value;
     return ($number >= $min && $number <= $max) ? $number : false;
+}
+
+/**
+ * Check a travel date in the "YYYY-MM-DD" format.
+ * Returns an error message, or '' when the date is fine.
+ * Used by the listing filters and the booking card on the details page.
+ */
+function checkTravelDate(string $value): string
+{
+    $date = DateTime::createFromFormat('!Y-m-d', $value);
+    // format() must give back the same text, so "2027-02-30" (which PHP
+    // would quietly turn into 2 March) is rejected
+    if (!$date || $date->format('Y-m-d') !== $value) {
+        return 'Travel date is not a valid date.';
+    }
+    if ($value < date('Y-m-d')) {
+        return 'Travel date cannot be in the past.';
+    }
+    if ($value > date('Y-m-d', strtotime('+1 year'))) {
+        return 'Tours can be booked up to one year ahead.';
+    }
+    return '';
 }
 
 /**
@@ -137,12 +271,9 @@ function readPackageFilters(array $query): array
     // Travel date (from the homepage search): a real date, today or later
     $travelDate = is_string($query['travel_date'] ?? null) ? $query['travel_date'] : '';
     if ($travelDate !== '') {
-        $date = DateTime::createFromFormat('!Y-m-d', $travelDate);
-        if (!$date || $date->format('Y-m-d') !== $travelDate) {
-            $errors[] = 'Travel date is not a valid date.';
-            $travelDate = '';
-        } elseif ($travelDate < date('Y-m-d')) {
-            $errors[] = 'Travel date cannot be in the past.';
+        $dateError = checkTravelDate($travelDate);
+        if ($dateError !== '') {
+            $errors[] = $dateError;
             $travelDate = '';
         }
     }

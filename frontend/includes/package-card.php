@@ -5,8 +5,12 @@
  * Expects a $package array. The keys use the same names as the columns in the
  * tour_packages table, so later we can pass a database row straight in.
  * ('rating' is not in the database yet; we will add reviews later.)
+ *
+ * Optional: $cardLinkQuery, extra values for the details link, e.g.
+ * ['travel_date' => '2027-01-10', 'travellers' => 2] so the booking card is pre-filled.
  */
-$detailsUrl = url('pages/package-details.php?id=' . (int) $package['id']);
+$detailsQuery = ['id' => (int) $package['id']] + ($cardLinkQuery ?? []);
+$detailsUrl   = url('pages/package-details.php?' . http_build_query($detailsQuery));
 $days       = (int) $package['duration_days'];
 ?>
 <article class="package-card">

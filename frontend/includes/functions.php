@@ -86,6 +86,9 @@ function icon(string $name, string $class = 'icon'): string
         'bookmark'     => '<path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/>',
         'check-circle' => '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
         'alert-circle' => '<circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/>',
+        'chevron-down' => '<path d="m6 9 6 6 6-6"/>',
+        'plus'         => '<path d="M12 5v14M5 12h14"/>',
+        'minus'        => '<path d="M5 12h14"/>',
     ];
 
     $paths = $icons[$name] ?? '';

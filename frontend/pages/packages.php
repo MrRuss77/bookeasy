@@ -71,6 +71,12 @@ if ($filters['travel_date'] !== '') {
 }
 
 $activeFilterCount = count($chips);
+
+// The details links keep the travel date and travellers, so the booking card is pre-filled
+$cardLinkQuery = array_filter([
+    'travel_date' => $filters['travel_date'],
+    'travellers'  => $filters['travellers'],
+], fn($value) => $value !== '' && $value !== null);
 ?>
 
 <main id="main">

@@ -21,7 +21,7 @@ require_once __DIR__ . '/../../backend/handlers/auth.php';
 $nextUrl = safeNextUrl($_POST['next'] ?? $_GET['next'] ?? '');
 
 if (isLoggedIn()) {
-    redirectTo($nextUrl); // already logged in: no need to see this page
+    redirectTo(urlAfterLogin(currentUser()['role'], $nextUrl)); // already logged in: no need to see this page
 }
 
 $loginError = '';

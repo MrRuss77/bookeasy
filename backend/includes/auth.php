@@ -105,6 +105,25 @@ function safeNextUrl($next): string
     return $isOurPath ? $next : $default;
 }
 
+/** Admins manage the site; everyone else is a customer (users.role in MySQL). */
+function isAdmin(?array $user): bool
+{
+    return ($user['role'] ?? '') === 'admin';
+}
+
+/**
+ * Where to go after logging in. Admins always land in the admin panel;
+ * customers go to the page they wanted, but never to an admin page.
+ */
+function urlAfterLogin(string $role, string $nextUrl): string
+{
+    $isAdminPage = str_starts_with($nextUrl, BASE_URL . 'admin/');
+    if ($role === 'admin') {
+        return $isAdminPage ? $nextUrl : BASE_URL . 'admin/dashboard.php';
+    }
+    return $isAdminPage ? BASE_URL . 'pages/dashboard.php' : $nextUrl;
+}
+
 /** Send the browser to another page and stop. 303 = "now GET this page". */
 function redirectTo(string $url): void
 {

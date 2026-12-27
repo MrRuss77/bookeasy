@@ -37,6 +37,7 @@
 | Itinerary customisation (Phase 6) | ✅ Done | `frontend/pages/customise-itinerary.php`, `backend/includes/itinerary.php`, `backend/includes/session.php`, `backend/handlers/itinerary.php`, `assets/css/customise-itinerary.css`, `assets/js/customise-itinerary.js` |
 | User dashboard (Phase 7) | ✅ Done | `frontend/pages/dashboard.php`, `bookings.php`, `booking.php`, `profile.php`, `includes/account-layout-*.php`, `bookings-table.php`, `payments-table.php`, `backend/includes/account.php`, `backend/handlers/profile.php`, `assets/css/account.css`, `assets/js/profile.js` |
 | PHP/MySQL integration, login, booking and payment (Phase 8) | ✅ Done | `backend/includes/db.php`, `auth.php`, `validation.php`, `bookings.php`; `backend/handlers/auth.php`, `booking.php`; `backend/database/seed.sql`; `frontend/pages/checkout.php`, `payment.php`, `logout.php`; `assets/js/account.js` |
+| Admin panel 1: admin login and dashboard | 🟡 Built – awaiting my review | `frontend/admin/dashboard.php`, `frontend/includes/admin-layout-start.php`, `access-denied.php`, `assets/css/admin.css`, `backend/includes/admin.php`, `backend/database/create-admin.php`, `backend/config/admin.example.php` |
 
 **What was built:**
 - Shared layout: `includes/header.php` (navbar) and `includes/footer.php`, so every page has the same menu and footer
@@ -140,6 +141,17 @@
 **Problem found and fixed:** when the travellers number was invalid (e.g. 30), the box was quietly reset to 2 while still marked as an error, which was confusing. Now it keeps what the user typed and shows "–" as the total until it is fixed.
 
 **Honest limitations:** Book Now does not create a booking yet. A valid form shows "Your choices are valid … nothing has been booked yet"; real bookings and payment come in Phase 8. Not built yet from the design: the "Customise Itinerary" button (Phase 6), the weather and flights boxes (external APIs, later), reviews (no reviews table yet), and the logged-in navbar (Phase 7/8). The gallery shows only the real photos we have for each place, instead of the design's "+8 photos".
+### Admin panel 1: admin login and dashboard
+**No new tables:** the existing `users.role` column (`customer` / `admin`) decides who is an admin, and the existing login page, database connection and account page styles are reused.
+
+- **Fixed admin account:** created by `backend/database/create-admin.php`, which only runs on the computer itself (not in a browser). The password is chosen in `backend/config/admin.php` (not on GitHub) and stored in MySQL as a hash. There is no "register as admin" page.
+- **Login:** admins go to the admin dashboard, customers to their own pages.
+- **Access:** every admin page calls `requireAdmin()` first. Visitors are sent to the login page; customers see "403 Access denied". The role is read from MySQL on every request, so removing it works at once.
+- **Dashboard:** total users (customers), tour packages, bookings and payments, and the 5 newest bookings, all counted live in MySQL. Payments are labelled "test mode" because no real payment provider is connected.
+
+**Testing:** 20 new HTTP tests passed (access rules, sending `role=admin` in the register and profile forms is ignored, totals compared with MySQL), and the 81 Phase 8 tests still pass. Checked in the browser at 1440px and 375px.
+
+**Next:** tour packages, itineraries, activities, bookings, users and payments, one at a time. The chart and "popular packages" from the Figma design are not built, because they are not in the admin brief.
 ### PHP/MySQL integration (Phase 8)
 **Database:** `bookeasy.sql` updated (itinerary columns from Phase 6, `saved_itineraries`, `login_attempts`, `payments.is_test`); `seed.sql` loads the 13 packages, 58 itinerary days and 121 activities that were sample PHP files (now deleted). The website connects as `bookeasy_app`, a MySQL user that can only SELECT/INSERT/UPDATE/DELETE in `bookeasy` (it cannot DROP tables). The password is in `database.php`, which is not on GitHub.
 

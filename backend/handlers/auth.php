@@ -42,5 +42,6 @@ function handleLoginForm(array $post, string $nextUrl): array
 
     loginUser($result['user_id']);
     setFlash('success', 'Welcome back! You are logged in.');
-    redirectTo($nextUrl);
+    $role = (string) dbQuery('SELECT role FROM users WHERE user_id = ?', [$result['user_id']])->fetchColumn();
+    redirectTo(urlAfterLogin($role, $nextUrl)); // admins go to the admin panel
 }

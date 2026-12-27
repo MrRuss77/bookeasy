@@ -26,6 +26,7 @@ Final-year project. A web application for browsing and booking tour packages, ma
    ```
 5. Copy `backend/config/database.example.php` to `backend/config/database.php` and put that password in it. `database.php` is in `.gitignore`, so the password never goes to GitHub.
 6. Open `http://localhost/bookeasy` in a browser (it redirects to `frontend/index.php`) and register an account.
+7. Create the admin account: copy `backend/config/admin.example.php` to `backend/config/admin.php`, choose a password in it, and run `C:\xampp\php\php.exe backend\database\create-admin.php`. Then log in on the normal login page; admins are sent to `frontend/admin/dashboard.php`.
 
 **Payments are in test mode:** no payment provider is connected, so paying records a test payment (`is_test = 1`, transaction id `TEST-…`) and no money is taken. The payment page says this clearly.
 

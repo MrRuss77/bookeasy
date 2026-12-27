@@ -5,6 +5,7 @@
  * A page can set these variables BEFORE including this file:
  *   $pageTitle   - text shown in the browser tab
  *   $pageCss     - extra stylesheet for this page only, e.g. 'home' loads assets/css/home.css
+ *                  (or a list: ['account', 'admin'])
  *   $activePage  - which nav link to highlight: 'home', 'destinations', 'packages', 'about', 'contact'
  *   $pageScripts - extra JS files for this page (used by footer.php)
  *   $showSiteNav - set to false to hide the navbar (login/register pages)
@@ -51,9 +52,9 @@ $navLinks = [
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap">
 
     <link rel="stylesheet" href="<?= e(asset('css/style.css')) ?>">
-    <?php if (!empty($pageCss)): ?>
-        <link rel="stylesheet" href="<?= e(asset('css/' . $pageCss . '.css')) ?>">
-    <?php endif; ?>
+    <?php foreach ((array) ($pageCss ?? []) as $cssFile): ?>
+        <link rel="stylesheet" href="<?= e(asset('css/' . $cssFile . '.css')) ?>">
+    <?php endforeach; ?>
 </head>
 <body>
     <!-- Lets keyboard users jump past the menu straight to the content -->
@@ -88,7 +89,11 @@ $navLinks = [
 
                 <div class="nav-actions">
                     <?php if ($loggedInUser): ?>
-                        <a class="btn btn--primary btn--sm" href="<?= e(url('pages/dashboard.php')) ?>">My Dashboard</a>
+                        <?php if (isAdmin($loggedInUser)): ?>
+                            <a class="btn btn--primary btn--sm" href="<?= e(url('admin/dashboard.php')) ?>">Admin Panel</a>
+                        <?php else: ?>
+                            <a class="btn btn--primary btn--sm" href="<?= e(url('pages/dashboard.php')) ?>">My Dashboard</a>
+                        <?php endif; ?>
                         <!-- Logging out changes data, so it is a POST form with a CSRF token, not a link -->
                         <form action="<?= e(url('pages/logout.php')) ?>" method="post">
                             <input type="hidden" name="csrf_token" value="<?= e(csrfToken()) ?>">
